@@ -31,6 +31,9 @@ created and evolved by coding agents.
 - If a waiver is proposed, reviewed, changed, or removed, run
   `python3 tools/aak.py guide waiver-authoring-prompt`. An agent may derive and
   write the record but must never authorize its own architectural deviation.
+- AAK Studio under `studio/` is a separate .NET validation scope (ADR-004).
+  Read `studio/AGENTS.md` before changing it; the root Python policy does not
+  govern it.
 - Read `docs/create-project-from-zero.md` before changing bootstrap guidance.
 - Read `docs/team-guide.md` before changing human governance guidance.
 - Read `docs/github-governance.md` before changing review authority or CI enforcement.
@@ -45,6 +48,7 @@ created and evolved by coding agents.
 - Install locally: `python3 -m pip install --no-deps -e .`
 - Validator tests: `python3 -m unittest discover -s tests -v`
 - Architecture check: `aak validate --fail-on-review`
+- AAK Studio architecture check: `aak validate --root studio --fail-on-review`
 - Context index: `aak context index`
 - Long-task state: `aak checkpoint status --task-id TASK --plan PLAN.md`
 - CLI help: `aak --help`

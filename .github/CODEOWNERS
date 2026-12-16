@@ -8,3 +8,6 @@
 /pyproject.toml @valdtechsecurity
 /MANIFESTO.md @valdtechsecurity
 /docs/capabilities.md @valdtechsecurity
+/studio/.agentic/ @valdtechsecurity
+/studio/architecture/decisions/ @valdtechsecurity
+/studio/domain/ @valdtechsecurity

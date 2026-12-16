@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-dnet-theme="modern">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>AAK Studio</title>
+  <link rel="icon" href="data:," />
+  <base href="./" />
+  <!-- The Dnet bundle, then the modern theme (it only sets custom properties, so it comes after the bundle), then the app's
+       own sheet. Written by hand (NetWasmUIInjectAssets=false) to link only the theme in use. -->
+  <link rel="stylesheet" href="_content/Dnet.NetWasm/assets/dnet-styles.css" />
+  <link rel="stylesheet" href="_content/Dnet.NetWasm.Themes/styles/theme/modern.css" />
+  <link rel="stylesheet" href="app.css" />
+  <!-- Dnet's custom elements: the grid and the overlays need them. -->
+  <script type="module" src="_content/Dnet.NetWasm/assets/dnet.mjs"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

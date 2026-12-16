@@ -1,0 +1,82 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ValdtechSSO/AgenticArchitectureKit/v0.5.0/src/agentic_architecture_kit/data/schemas/architecture-policy.schema.json",
+  "version": 1,
+  "project": "AakStudio",
+  "adapter": "dotnet",
+  "adapterConfig": {},
+  "roots": {
+    "modules": "src/Modules",
+    "hosts": "src/Hosts"
+  },
+  "projectSearchRoots": ["src", "tests"],
+  "structureSearchRoots": ["src", "tests"],
+  "moduleContract": {
+    "fileName": "module.contract.yml",
+    "schema": "package:module-contract.schema.json",
+    "forbiddenStructuralFields": ["projects", "dependencies", "files", "namespaces"]
+  },
+  "technicalModuleNames": ["Git", "Providers", "Validation", "Infrastructure", "Persistence", "Shared", "Common", "Utils", "Ui", "Json"],
+  "forbiddenDirectoryNames": ["Helpers", "Utils", "Common", "Misc", "General"],
+  "modules": [
+    {
+      "id": "reports",
+      "root": "src/Modules/Reports",
+      "featureRoot": "src/Modules/Reports/Features",
+      "featureAreas": ["ReportBrowsing"],
+      "namespacePatterns": ["AakStudio.Reports", "AakStudio.Reports.*"],
+      "decisionRefs": ["architecture/decisions/ADR-001-studio-boundary.md"]
+    }
+  ],
+  "hosts": [
+    {
+      "id": "browser",
+      "root": "src/Hosts/Browser",
+      "allowedSourcePatterns": ["Program.cs", "Ui/*.cs"],
+      "namespacePatterns": ["AakStudio.Browser", "AakStudio.Browser.*"],
+      "decisionRefs": ["architecture/decisions/ADR-001-studio-boundary.md"]
+    }
+  ],
+  "projects": [
+    {
+      "path": "src/Modules/Reports/AakStudio.Reports.csproj",
+      "name": "AakStudio.Reports",
+      "owner": { "kind": "module", "id": "reports" },
+      "role": "application",
+      "decisionRefs": ["architecture/decisions/ADR-001-studio-boundary.md"]
+    },
+    {
+      "path": "src/Hosts/Browser/AakStudio.Browser.csproj",
+      "name": "AakStudio.Browser",
+      "owner": { "kind": "host", "id": "browser" },
+      "role": "host",
+      "decisionRefs": ["architecture/decisions/ADR-001-studio-boundary.md"]
+    },
+    {
+      "path": "tests/AakStudio.Reports.Tests/AakStudio.Reports.Tests.csproj",
+      "name": "AakStudio.Reports.Tests",
+      "owner": { "kind": "module", "id": "reports" },
+      "role": "test",
+      "decisionRefs": ["architecture/decisions/ADR-001-studio-boundary.md"]
+    },
+    {
+      "path": "tests/AakStudio.Browser.Tests/AakStudio.Browser.Tests.csproj",
+      "name": "AakStudio.Browser.Tests",
+      "owner": { "kind": "host", "id": "browser" },
+      "role": "test",
+      "decisionRefs": ["architecture/decisions/ADR-001-studio-boundary.md"]
+    }
+  ],
+  "allowedProjectDependencies": [
+    {
+      "from": "src/Hosts/Browser/AakStudio.Browser.csproj",
+      "to": "src/Modules/Reports/AakStudio.Reports.csproj",
+      "decisionRefs": ["architecture/decisions/ADR-001-studio-boundary.md"]
+    },
+    {
+      "from": "tests/AakStudio.Reports.Tests/AakStudio.Reports.Tests.csproj",
+      "to": "src/Modules/Reports/AakStudio.Reports.csproj",
+      "decisionRefs": ["architecture/decisions/ADR-001-studio-boundary.md"]
+    }
+  ],
+  "dependencyRules": []
+}

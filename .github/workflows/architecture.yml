@@ -49,3 +49,66 @@ jobs:
           name: architecture-evidence-${{ github.run_id }}
           path: .agentic/runtime/evidence/
           if-no-files-found: error
+
+  # AAK Studio is a separate .NET validation scope (ADR-004). Its architecture check needs only the kit.
+  studio-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install the kit from this checkout
+        run: python3 -m pip install --no-deps .
+      - name: Validate the AAK Studio scope
+        run: aak validate --root studio --fail-on-review --task-id studio-architecture-ci
+      - name: Guard AAK Studio policy changes against the previous accepted revision
+        env:
+          BASE_REVISION: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE_REVISION" ] && git cat-file -e "$BASE_REVISION:studio/.agentic/policies/architecture/project-policy.json"; then
+            aak validate --root studio --base-ref "$BASE_REVISION" --fail-on-review --task-id studio-architecture-change
+          else
+            echo "Base revision predates the AAK Studio scope; bootstrap is covered by the strict scope validation step."
+          fi
+      - name: Retain AAK Studio architecture evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: studio-architecture-evidence-${{ github.run_id }}
+          path: studio/.agentic/runtime/evidence/
+          if-no-files-found: error
+
+  # Builds and tests AAK Studio with its own pinned SDK. The kit's Python jobs never need .NET.
+  studio-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: studio/global.json
+      - name: Report module tests
+        run: dotnet test tests/AakStudio.Reports.Tests -c Release
+      - name: Publish the browser host
+        run: dotnet publish src/Hosts/Browser -c Release -o artifacts/browser
+      - name: Install Playwright browsers
+        run: |
+          dotnet build tests/AakStudio.Browser.Tests -c Release
+          pwsh tests/AakStudio.Browser.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium firefox webkit
+      - name: Browser tests on the published assets
+        run: dotnet test tests/AakStudio.Browser.Tests -c Release --no-build --logger "console;verbosity=detailed"
+      - name: Retain AAK Studio measurements
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: studio-measurements-${{ github.run_id }}
+          path: studio/artifacts/measurements/
+          if-no-files-found: warn

@@ -1,0 +1,21 @@
+id: reports
+name: Reports
+purpose: >
+  Read AAK validation reports without changing them and select their findings
+  for a person to inspect.
+intent:
+  aliases:
+    - report browsing
+    - validation report
+    - findings
+ownership:
+  domain: report browsing
+  authoritative_data: []
+risk:
+  default: medium
+  reasons:
+    - Wrong counts or a hidden finding would misrepresent the architecture state
+invariants:
+  - domain/contexts/report-browsing.md#invariants
+architecture_decisions:
+  - architecture/decisions/ADR-001-studio-boundary.md

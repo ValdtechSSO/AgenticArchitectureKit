@@ -1,0 +1,14 @@
+<Project>
+  <!-- AAK Studio pins its preview UI stack exactly; upgrades are deliberate changes with their own validation. -->
+  <ItemGroup>
+    <!-- The published Dnet.NetWasm 0.1.0-preview.1 requires NwUi [0.19.0, 0.20.0). -->
+    <PackageVersion Include="NwUi.Browser" Version="[0.19.0]" />
+    <PackageVersion Include="Dnet.NetWasm" Version="[0.1.0-preview.1]" />
+    <PackageVersion Include="Dnet.NetWasm.Themes" Version="[0.1.0-preview.1]" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <!-- Matches the browsers installed for DnetNetWasmUI's own browser tests. -->
+    <PackageVersion Include="Microsoft.Playwright" Version="1.61.0" />
+  </ItemGroup>
+</Project>

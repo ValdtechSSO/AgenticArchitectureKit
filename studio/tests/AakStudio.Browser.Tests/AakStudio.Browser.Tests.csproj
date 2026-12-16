@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Browser tests on the published AOT assets in Chromium, Firefox and WebKit. Publish first, then point
+       AAK_STUDIO_PUBLISH_DIR at the output (default: studio/artifacts/browser). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AakStudio.Browser.Tests</RootNamespace>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
