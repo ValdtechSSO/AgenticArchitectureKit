@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -61,6 +62,24 @@ class StudioScopeTests(unittest.TestCase):
         )
         self.assertEqual("PASS", _results(report, "DEP003")[0]["status"])
         self.assertIn(code, (0, 1))
+
+    def test_base_comparison_reads_the_policy_of_the_validated_scope(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repository = Path(directory)
+            shutil.copytree(REPOSITORY_ROOT / ".agentic/policies", repository / ".agentic/policies")
+            scope = _copy_scope(repository)
+            (scope / ".agentic/policies/architecture/reviews.json").write_text('{"version": 1, "reviews": []}', encoding="utf-8")
+            for command in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "base"]):
+                subprocess.run(["git", *command], cwd=repository, check=True, capture_output=True)
+
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                run(["--root", str(scope), "--base-ref", "HEAD", "--format", "json"])
+            report = json.loads(output.getvalue())
+
+        growth = _results(report, "CHG001")
+        self.assertTrue(growth)
+        self.assertEqual({"PASS"}, {item["status"] for item in growth}, growth)
 
     def test_module_project_reference_to_the_host_fails(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

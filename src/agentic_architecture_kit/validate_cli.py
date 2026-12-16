@@ -177,7 +177,8 @@ def _load_base_policy(root: Path, policy_path: Path, base_ref: str | None) -> tu
         raise ContractError("--base-ref requires the project policy to live inside the repository") from error
     try:
         revision = _git(root, "rev-parse", "--verify", f"{base_ref}^{{commit}}")
-        content = _git(root, "show", f"{revision}:{relative}")
+        # "./" makes Git resolve the path from the validated root, which may be a subdirectory of the repository.
+        content = _git(root, "show", f"{revision}:./{relative}")
     except (OSError, subprocess.CalledProcessError) as error:
         raise ContractError(f"Cannot load base policy from {base_ref}: {error}") from error
     try:
@@ -203,7 +204,7 @@ def _load_base_norms(root: Path, norms: dict[str, Any], revision: str | None) ->
     if current_value != norms:
         return None
     try:
-        content = _git(root, "show", f"{revision}:{source_path}")
+        content = _git(root, "show", f"{revision}:./{source_path}")
     except (OSError, subprocess.CalledProcessError):
         return None
     try:
