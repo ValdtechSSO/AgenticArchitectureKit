@@ -1,5 +1,6 @@
-// AAK Studio's browser side, imported with [JSImport] (module "studio.browser"). It reads the files the user chooses and
-// remembers the language; reports never leave the page and are never stored.
+// AAK Studio's browser side, imported with [JSImport] (module "studio.browser"). It reads the files the user chooses,
+// remembers the language, and talks to the `aak studio` bridge that served the page. Reports opened from disk never leave
+// the page, and nothing is stored but the language.
 const LANGUAGE_KEY = "aak-studio.language";
 
 export function readReport(inputId, done) {
@@ -26,4 +27,30 @@ export function setLanguage(language) {
 
 export function now() {
   return performance.now();
+}
+
+// The bridge puts its per-session secret in the address fragment, which the browser never sends anywhere. It stays in this
+// module's memory only.
+const sessionToken = new URLSearchParams(location.hash.slice(1)).get("session") ?? "";
+
+export function hasBridge() {
+  return sessionToken.length > 0;
+}
+
+/** Calls the bridge API on the page's own origin. done(status, text, failure): failure is "", "network" or "timeout". */
+export function api(method, path, body, done) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  const options = { method, headers: { Authorization: `Bearer ${sessionToken}` }, signal: controller.signal, cache: "no-store" };
+  if (body) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = body;
+  }
+  fetch(new URL(`api/v1${path}`, document.baseURI), options).then(
+    response => response.text().then(text => { clearTimeout(timer); done(response.status, text, ""); }),
+    error => { clearTimeout(timer); done(0, "", error?.name === "AbortError" ? "timeout" : "network"); });
+}
+
+export function after(milliseconds, callback) {
+  setTimeout(callback, milliseconds);
 }

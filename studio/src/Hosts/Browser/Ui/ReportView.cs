@@ -58,6 +58,15 @@ internal sealed class ReportView : Component
             report.Value = result.Report;
         }
 
+        void ShowValidated(ValidationReport validated, string source)
+        {
+            error.Value = null;
+            readFailure.Value = null;
+            fileName.Value = source;
+            filter.Value = FindingFilter.Everything;
+            report.Value = validated;
+        }
+
         void ShowFinding(ReportFinding finding) =>
             dialogs.Open(reference => Div(
                     FindingView.Details(labels, finding, "finding-detail"),
@@ -105,6 +114,7 @@ internal sealed class ReportView : Component
         }
 
         return Div(Class("studio-view"),
+            StudioBrowser.HasBridge() ? new BridgePanel(ShowValidated).Render() : Spread(),
             Label(Class("studio-file"), Attr("for", FileInputId), Span(Text(() => labels.T("Abrir informe de validación", "Open validation report"))),
                 Input(Type("file"), Id(FileInputId), Attr("accept", ".json,application/json"),
                     On("change", _ => StudioBrowser.ReadReport(FileInputId, Load)))),

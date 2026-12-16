@@ -18,6 +18,17 @@ internal static partial class StudioBrowser
     [JSImport("setLanguage", Module)]
     internal static extern void SetLanguage(string language);
 
+    /// <summary>Whether the page was opened from the address `aak studio` printed.</summary>
+    [JSImport("hasBridge", Module)]
+    internal static extern bool HasBridge();
+
+    /// <summary>Calls the bridge; <paramref name="done"/> receives (HTTP status, body, failure), failure "" when it answered.</summary>
+    [JSImport("api", Module)]
+    internal static extern void Api(string method, string path, string body, Action<int, string, string> done);
+
+    [JSImport("after", Module)]
+    internal static extern void After(int milliseconds, Action callback);
+
     [JSImport("now", Module)]
     internal static extern double Now();
 }
