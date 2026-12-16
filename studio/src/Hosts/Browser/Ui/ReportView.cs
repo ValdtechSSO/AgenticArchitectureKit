@@ -25,7 +25,8 @@ internal sealed class ReportView : Component
     {
         var labels = Inject<Labels>();
         var dialogs = Inject<IDialogService>();
-        var report = new Signal<ValidationReport?>(null);
+        var state = Inject<StudioState>();
+        var report = state.CurrentReport;
         var fileName = new Signal<string>("");
         var error = new Signal<ReportReadError?>(null);
         var readFailure = new Signal<string?>(null);

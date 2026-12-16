@@ -13,6 +13,12 @@ a person find and inspect its findings. It never decides whether a rule passes.
 - **Pairing**: deciding that a finding in each report is the same one, by an
   identical review fingerprint or by being the only finding with that rule and
   scope (or the only one with identical content).
+- **Architecture snapshot**: the declared owners, projects and permissions and
+  the observed dependencies with their provenance, as `aak context architecture`
+  prints them, with the inputs (revision, policy digest, observation digest)
+  they were taken from.
+- **Unattributed dependency**: an observed dependency that the engine could not
+  attribute to a single declared module or host.
 
 ## Invariants
 
@@ -38,3 +44,16 @@ Two findings are paired only by an identical review fingerprint that is unique
 on both sides, or by being the single candidate of their rule and scope (or the
 single one with identical message and evidence) on both sides. Anything else is
 shown as uncertain with every candidate, and no change is claimed for it.
+
+### The architecture map never judges a dependency
+
+The map shows what policy declares and what the adapter observed, each with its
+provenance. Whether a dependency is allowed comes only from findings of
+`aak validate`; unattributed dependencies stay visible apart.
+
+### Findings link to dependencies only from identical inputs
+
+A finding is linked to a dependency only when its report has the snapshot's
+policy and observation digests and its own evidence names that dependency. A
+report from other inputs, or a snapshot older than the repository, links
+nothing until the view is refreshed.

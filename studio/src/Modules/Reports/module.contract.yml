@@ -2,13 +2,15 @@ id: reports
 name: Reports
 purpose: >
   Read AAK validation reports without changing them, select their findings for
-  a person to inspect, and compare two reports without inventing matches.
+  a person to inspect, compare two reports without inventing matches, and map
+  the engine's declared and observed architecture without judging it.
 intent:
   aliases:
     - report browsing
     - validation report
     - findings
     - report comparison
+    - architecture map
 ownership:
   domain: report browsing
   authoritative_data: []
@@ -17,6 +19,7 @@ risk:
   reasons:
     - Wrong counts or a hidden finding would misrepresent the architecture state
     - A wrong pairing would report a change that did not happen
+    - Linking a finding to the wrong dependency would misplace a violation
 invariants:
   - domain/contexts/report-browsing.md#invariants
 architecture_decisions:

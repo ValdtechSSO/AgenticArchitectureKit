@@ -139,6 +139,7 @@ class StudioSession:
         self._runs: "OrderedDict[str, ValidationRun]" = OrderedDict()
         self._active: ValidationRun | None = None
         self._rule_ids = frozenset(item["id"] for item in read_bundled_json("data/rules.json")["rules"])
+        self._view_paths: frozenset[str] = frozenset()
 
     # ------------------------------------------------------------------ session
 
@@ -155,14 +156,28 @@ class StudioSession:
             last = next((run for run in reversed(self._runs.values()) if run.state == "succeeded"), None)
             active = self._active.id if self._active else None
         observation = last.report.get("observation") if last and isinstance(last.report, dict) else None
+        policy_digest = None
+        try:
+            from .validate_cli import _canonical_digest
+
+            policy_digest = _canonical_digest(json.loads(policy.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            policy_digest = None
         return {
             "project": project,
             "configured": policy.is_file(),
+            "inputs": {
+                "repositoryRevision": (revision + "+dirty" if status else revision) if revision else None,
+                "policyDigest": policy_digest,
+            },
             "repositoryName": self.root.name,
             "repositoryRevision": revision,
             "worktreeDirty": bool(status) if status is not None else None,
             "kitVersion": __version__,
-            "operations": ["GET /session", "POST /validations", "GET /validations/{id}", "DELETE /validations/{id}", "GET /rules/{rule}"],
+            "operations": [
+                "GET /session", "POST /validations", "GET /validations/{id}", "DELETE /validations/{id}", "GET /rules/{rule}",
+                "GET /architecture", "POST /impact",
+            ],
             "observation": observation,
             "activeValidation": active,
         }
@@ -287,22 +302,47 @@ class StudioSession:
     def explain(self, rule: str) -> Any:
         if not _RULE_ID.fullmatch(rule) or rule not in self._rule_ids:
             raise StudioError(HTTPStatus.NOT_FOUND, "unknown-rule", "This rule is not in the installed AAK catalog.")
+        return self._run_cli(["explain", rule, "--root", str(self.root), "--format", "json"], "rule explanation")
+
+    def architecture(self) -> Any:
+        view = self._run_cli(["context", "--root", str(self.root), "architecture"], "architecture view")
+        paths: set[str] = set()
+        if isinstance(view, dict):
+            declared = view.get("declared", {})
+            observed = view.get("observed", {})
+            paths.update(item.get("root", "") for item in declared.get("modules", []) + declared.get("hosts", []))
+            paths.update(item.get("path", "") for item in declared.get("projects", []) + observed.get("projects", []))
+            paths.update(item.get("sourcePath") or "" for item in observed.get("edges", []))
+        with self._lock:
+            self._view_paths = frozenset(path for path in paths if isinstance(path, str) and path)
+        return view
+
+    def impact(self, path: str) -> Any:
+        with self._lock:
+            allowed = path in self._view_paths
+        if not allowed:
+            raise StudioError(HTTPStatus.BAD_REQUEST, "path-not-in-view", "Ask for the impact of a path shown in the current architecture view.")
+        return self._run_cli(["context", "--root", str(self.root), "impact", "--", path], "impact")
+
+    def _run_cli(self, arguments: list[str], what: str) -> Any:
         try:
             completed = subprocess.run(
-                [sys.executable, "-m", "agentic_architecture_kit.cli", "explain", rule, "--root", str(self.root), "--format", "json"],
+                [sys.executable, "-m", "agentic_architecture_kit.cli", *arguments],
                 cwd=_package_parent(), stdin=subprocess.DEVNULL, capture_output=True, timeout=EXPLAIN_TIMEOUT_SECONDS,
                 check=False, env=_child_environment(),
             )
         except subprocess.TimeoutExpired:
-            raise StudioError(HTTPStatus.GATEWAY_TIMEOUT, "timeout", "The rule explanation did not finish in time.") from None
+            raise StudioError(HTTPStatus.GATEWAY_TIMEOUT, "timeout", f"The {what} did not finish in time.") from None
         if completed.returncode == 2:
-            raise StudioError(HTTPStatus.UNPROCESSABLE_ENTITY, "configuration-error", _bounded_text(completed.stderr))
+            raise StudioError(HTTPStatus.UNPROCESSABLE_ENTITY, "configuration-error", _bounded_text(completed.stderr) or "The repository configuration is invalid.")
+        if completed.returncode != 0:
+            raise StudioError(HTTPStatus.BAD_GATEWAY, "cli-failed", f"The {what} failed: " + _bounded_text(completed.stderr))
         if len(completed.stdout) > MAX_OUTPUT_BYTES:
-            raise StudioError(HTTPStatus.BAD_GATEWAY, "output-too-large", "The rule explanation exceeds the bridge's output limit.")
+            raise StudioError(HTTPStatus.BAD_GATEWAY, "output-too-large", f"The {what} exceeds the bridge's output limit.")
         try:
             return json.loads(completed.stdout.decode("utf-8"))
         except (UnicodeDecodeError, ValueError):
-            raise StudioError(HTTPStatus.BAD_GATEWAY, "invalid-output", "The CLI did not print a JSON explanation.") from None
+            raise StudioError(HTTPStatus.BAD_GATEWAY, "invalid-output", f"The CLI did not print a JSON {what}.") from None
 
 
 def _child_environment() -> dict[str, str]:
@@ -420,6 +460,15 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._data(HTTPStatus.OK, session.cancel(parts[1]).describe())
         elif len(parts) == 2 and parts[0] == "rules" and method == "GET":
             self._data(HTTPStatus.OK, session.explain(parts[1]))
+        elif parts == ["architecture"] and method == "GET":
+            self._data(HTTPStatus.OK, session.architecture())
+        elif parts == ["impact"] and method == "POST":
+            body = self._body()
+            path = body.get("path")
+            if not isinstance(path, str) or set(body) - {"path"} or not path or len(path) > 1024 or path.startswith(("/", "-")) or "\\" in path \
+                    or any(part in ("", ".", "..") for part in path.split("/")):
+                raise StudioError(HTTPStatus.BAD_REQUEST, "invalid-request", "Send only `path`, a repository-relative path from the current view.")
+            self._data(HTTPStatus.OK, session.impact(path))
         else:
             raise StudioError(HTTPStatus.NOT_FOUND, "unknown-operation", "This operation is not part of the AAK Studio API v1.")
 

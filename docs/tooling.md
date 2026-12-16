@@ -169,9 +169,13 @@ aak context symbol CreateOrder
 aak context references CreateOrder
 aak context tests CreateOrder
 aak context impact src/Modules/Orders
+aak context architecture
 ```
 
-The generated index is revision tagged. Locate results are declared starting
+The generated index is revision tagged. `architecture` prints declared and
+observed architecture with each edge's provenance and owners, plus the same
+policy and observation digests `aak validate` reports, without writing files;
+it never judges whether an edge is allowed. Locate results are declared starting
 points. Reference results are observed exact-text matches and state that limited
 confidence explicitly; they are not compiler-grade symbol semantics.
 

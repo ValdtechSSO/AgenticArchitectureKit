@@ -7,7 +7,14 @@ internal static class KitReports
 {
     public static string RepositoryRoot { get; } = FindRepositoryRoot();
 
-    public static (string Json, int ExitCode) Validate(string root)
+    public static (string Json, int ExitCode) Validate(string root) =>
+        Run(["tools/aak.py", "validate", "--root", root, "--format", "json", "--fail-on-review"], root);
+
+    /// <summary>The architecture view `aak studio` serves, from `aak context architecture`.</summary>
+    public static string Architecture(string root) =>
+        Run(["tools/aak.py", "context", "--root", root, "architecture"], root).Json;
+
+    private static (string Json, int ExitCode) Run(string[] arguments, string root)
     {
         var start = new ProcessStartInfo("python3")
         {
@@ -15,7 +22,7 @@ internal static class KitReports
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        foreach (var argument in new[] { "tools/aak.py", "validate", "--root", root, "--format", "json", "--fail-on-review" })
+        foreach (var argument in arguments)
         {
             start.ArgumentList.Add(argument);
         }
@@ -26,7 +33,7 @@ internal static class KitReports
         process.WaitForExit();
         if (process.ExitCode is not (0 or 1))
         {
-            throw new InvalidOperationException($"aak validate --root {root} exited with {process.ExitCode}: {stderr.Result}");
+            throw new InvalidOperationException($"{string.Join(' ', arguments)} exited with {process.ExitCode}: {stderr.Result}");
         }
         return (stdout.Result, process.ExitCode);
     }

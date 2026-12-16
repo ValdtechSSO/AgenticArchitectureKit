@@ -37,7 +37,9 @@ public sealed record ValidationReport(
     string Adapter,
     string ObservationCoverage,
     IReadOnlyDictionary<string, int> Summary,
-    IReadOnlyList<ReportFinding> Findings)
+    IReadOnlyList<ReportFinding> Findings,
+    string? PolicyDigest = null,
+    string? ObservedDigest = null)
 {
     public int UnresolvedCount => Summary[FindingStatus.Fail] + Summary[FindingStatus.ReviewRequired];
 }

@@ -45,6 +45,20 @@ internal static class BridgeClient
 
     public static void CancelValidation(string id, Action<BridgeAnswer> done) => Call("DELETE", "/validations/" + Uri.EscapeDataString(id), "", done);
 
+    public static void GetArchitecture(Action<BridgeAnswer> done) => Call("GET", "/architecture", "", done);
+
+    public static void GetImpact(string path, Action<BridgeAnswer> done)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("path", path);
+            writer.WriteEndObject();
+        }
+        Call("POST", "/impact", System.Text.Encoding.UTF8.GetString(stream.ToArray()), done);
+    }
+
     private static void Call(string method, string path, string body, Action<BridgeAnswer> done) =>
         StudioBrowser.Api(method, path, body, (status, text, failure) => done(Interpret(status, text, failure)));
 

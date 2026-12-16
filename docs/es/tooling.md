@@ -112,7 +112,13 @@ aak context locate "order lifecycle"
 aak context references CreateOrder
 aak context tests CreateOrder
 aak context impact src/Modules/Orders
+aak context architecture
 ```
+
+`aak context architecture` imprime la arquitectura declarada y observada, con la
+procedencia y los propietarios de cada dependencia y los mismos digests de
+política y observación que informa `aak validate`, sin escribir archivos; nunca
+juzga si una dependencia está permitida.
 
 `FAIL` devuelve 1. Con `--fail-on-review`, un `REVIEW_REQUIRED` pendiente también
 devuelve 1. La configuración inválida o un pin incompatible devuelve 2. Cada
