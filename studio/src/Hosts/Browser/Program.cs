@@ -14,5 +14,10 @@ public static partial class Program
 
     /// <summary>Called by wwwroot/app.mjs once the module is loaded.</summary>
     [JSExport("start")]
-    public static void Start() => BrowserApp.Start(new ReportPage(), new Services().AddDnet("en-US"), "#app");
+    public static void Start()
+    {
+        var labels = new Labels(StudioBrowser.GetLanguage());
+        var services = new Services().AddDnet(labels.Spanish ? "es-ES" : "en-US").Add(labels);
+        BrowserApp.Start(new StudioApp(), services, "#app");
+    }
 }

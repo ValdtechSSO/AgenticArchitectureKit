@@ -42,7 +42,10 @@ public sealed record ValidationReport(
     public int UnresolvedCount => Summary[FindingStatus.Fail] + Summary[FindingStatus.ReviewRequired];
 }
 
-/// <summary>One result of the report. Rule identifiers, messages and evidence stay exactly as AAK wrote them.</summary>
+/// <summary>
+/// One result of the report. Rule identifiers, messages and evidence stay exactly as AAK wrote them. <see cref="Fingerprint"/>
+/// is AAK's <c>reviewFingerprint</c>, present for findings that a review can acknowledge.
+/// </summary>
 public sealed record ReportFinding(
     int Position,
     string Rule,
@@ -52,4 +55,5 @@ public sealed record ReportFinding(
     string Reference,
     string Evidence,
     string? Waiver,
-    string? Review);
+    string? Review,
+    string? Fingerprint = null);

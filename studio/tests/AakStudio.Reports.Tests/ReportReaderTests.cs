@@ -14,7 +14,7 @@ public sealed class ReportReaderTests
 
         var result = ReportReader.Read(json);
 
-        Assert.True(result.Succeeded, result.Error);
+        Assert.True(result.Succeeded, result.Error?.ToString());
         Assert.Equal(strictExit, exitCode);
         Assert.Equal(fail, result.Report!.Summary[FindingStatus.Fail]);
         Assert.Equal(reviewRequired, result.Report.Summary[FindingStatus.ReviewRequired]);
@@ -34,16 +34,17 @@ public sealed class ReportReaderTests
     }
 
     [Theory]
-    [InlineData("")]
-    [InlineData("not json")]
-    [InlineData("[]")]
-    [InlineData("""{"tool":"something-else"}""")]
-    public void Files_that_are_not_reports_are_rejected_with_a_message(string json)
+    [InlineData("", ReportProblem.Empty)]
+    [InlineData("not json", ReportProblem.InvalidJson)]
+    [InlineData("[]", ReportProblem.NotAReport)]
+    [InlineData("""{"tool":"something-else"}""", ReportProblem.NotAReport)]
+    [InlineData("""{"tool":"agentic-architecture-validator"}""", ReportProblem.MissingField)]
+    public void Files_that_are_not_reports_are_rejected_with_a_reason(string json, ReportProblem problem)
     {
         var result = ReportReader.Read(json);
 
         Assert.False(result.Succeeded);
-        Assert.Contains("aak validate --format json", result.Error);
+        Assert.Equal(problem, result.Error!.Problem);
     }
 
     [Fact]
@@ -52,7 +53,7 @@ public sealed class ReportReaderTests
         var result = ReportReader.Read(Report("""{"rule":"DEP001","status":"FAIL","scope":"s","message":"m"}""", fail: 2));
 
         Assert.False(result.Succeeded);
-        Assert.Contains("modified or truncated", result.Error);
+        Assert.Equal(new ReportReadError(ReportProblem.SummaryMismatch, "FAIL", Declared: 2, Found: 1), result.Error);
     }
 
     [Fact]
@@ -61,7 +62,7 @@ public sealed class ReportReaderTests
         var result = ReportReader.Read(Report("""{"rule":"DEP001","status":"MAYBE","scope":"s","message":"m"}"""));
 
         Assert.False(result.Succeeded);
-        Assert.Contains("cannot read", result.Error);
+        Assert.Equal(new ReportReadError(ReportProblem.UnknownStatus, "MAYBE", Position: 1), result.Error);
     }
 
     [Fact]
@@ -80,10 +81,18 @@ public sealed class ReportReaderTests
         Assert.Equal(3, FindingFilter.Everything.Apply(findings).Count);
     }
 
-    private static string Report(string result, int fail = 0) => $$"""
+    [Fact]
+    public void Review_fingerprints_are_kept()
+    {
+        var result = ReportReader.Read(Report("""{"rule":"FEAT001","status":"REVIEW_REQUIRED","scope":"s","message":"m","reviewFingerprint":"abc"}""", reviewRequired: 1));
+
+        Assert.Equal("abc", Assert.Single(result.Report!.Findings).Fingerprint);
+    }
+
+    internal static string Report(string results, int fail = 0, int pass = 0, int reviewRequired = 0, string project = "p") => $$"""
         {"tool":"agentic-architecture-validator","toolVersion":"0.5.0","generatedAt":"2026-12-16T00:00:00Z",
-         "repositoryRevision":"abc","project":"p","adapter":"dotnet","observation":{"coverage":"unavailable"},
-         "summary":{"PASS":0,"FAIL":{{fail}},"WAIVED":0,"REVIEWED":0,"NOT_APPLICABLE":0,"REVIEW_REQUIRED":0},
-         "results":[{{result}}]}
+         "repositoryRevision":"abc","project":"{{project}}","adapter":"dotnet","observation":{"coverage":"unavailable"},
+         "summary":{"PASS":{{pass}},"FAIL":{{fail}},"WAIVED":0,"REVIEWED":0,"NOT_APPLICABLE":0,"REVIEW_REQUIRED":{{reviewRequired}}},
+         "results":[{{results}}]}
         """;
 }

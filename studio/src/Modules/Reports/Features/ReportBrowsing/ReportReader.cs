@@ -2,12 +2,39 @@ using System.Text.Json;
 
 namespace AakStudio.Reports.Features.ReportBrowsing;
 
-/// <summary>The outcome of reading a file: a report, or a message the user can act on.</summary>
-public sealed record ReportReadResult(ValidationReport? Report, string? Error)
+/// <summary>Why a file could not be opened. The host words it in the user's language.</summary>
+public enum ReportProblem
+{
+    Empty,
+    InvalidJson,
+    NotAReport,
+    MissingField,
+    InvalidSummaryCount,
+    MissingResults,
+    InvalidResult,
+    UnknownStatus,
+    IncompleteResult,
+    SummaryMismatch,
+}
+
+/// <summary>
+/// A rejected file: what is wrong, and the detail needed to say so (a field, a status, a result position, or the two
+/// counts that disagree).
+/// </summary>
+public sealed record ReportReadError(
+    ReportProblem Problem,
+    string Subject = "",
+    int Position = 0,
+    int Declared = 0,
+    int Found = 0);
+
+/// <summary>The outcome of reading a file: a report, or an error the user can act on.</summary>
+public sealed record ReportReadResult(ValidationReport? Report, ReportReadError? Error)
 {
     public bool Succeeded => Report is not null;
 
-    internal static ReportReadResult Fail(string error) => new(null, error);
+    internal static ReportReadResult Fail(ReportProblem problem, string subject = "", int position = 0, int declared = 0, int found = 0) =>
+        new(null, new ReportReadError(problem, subject, position, declared, found));
 }
 
 /// <summary>
@@ -24,7 +51,7 @@ public static class ReportReader
     {
         if (string.IsNullOrWhiteSpace(json))
         {
-            return ReportReadResult.Fail("The file is empty. Choose the JSON written by `aak validate --format json`.");
+            return ReportReadResult.Fail(ReportProblem.Empty);
         }
 
         JsonDocument document;
@@ -34,7 +61,7 @@ public static class ReportReader
         }
         catch (JsonException error)
         {
-            return ReportReadResult.Fail($"The file is not valid JSON ({error.Message}). Choose the JSON written by `aak validate --format json`.");
+            return ReportReadResult.Fail(ReportProblem.InvalidJson, error.Message);
         }
 
         using (document)
@@ -47,7 +74,7 @@ public static class ReportReader
     {
         if (root.ValueKind != JsonValueKind.Object || Text(root, "tool") != ToolName)
         {
-            return ReportReadResult.Fail("This file is not an AAK validation report. Choose the JSON written by `aak validate --format json`.");
+            return ReportReadResult.Fail(ReportProblem.NotAReport);
         }
 
         string[] required = ["toolVersion", "generatedAt", "repositoryRevision", "project", "adapter"];
@@ -55,13 +82,13 @@ public static class ReportReader
         {
             if (string.IsNullOrEmpty(Text(root, name)))
             {
-                return ReportReadResult.Fail($"The report has no `{name}`. Generate it again with the installed `aak`.");
+                return ReportReadResult.Fail(ReportProblem.MissingField, name);
             }
         }
 
         if (!root.TryGetProperty("summary", out var summaryElement) || summaryElement.ValueKind != JsonValueKind.Object)
         {
-            return ReportReadResult.Fail("The report has no `summary`. Generate it again with the installed `aak`.");
+            return ReportReadResult.Fail(ReportProblem.MissingField, "summary");
         }
 
         var summary = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -69,14 +96,14 @@ public static class ReportReader
         {
             if (!summaryElement.TryGetProperty(status, out var count) || count.ValueKind != JsonValueKind.Number || !count.TryGetInt32(out var value) || value < 0)
             {
-                return ReportReadResult.Fail($"The report summary has no valid `{status}` count. This version of AAK Studio cannot read it.");
+                return ReportReadResult.Fail(ReportProblem.InvalidSummaryCount, status);
             }
             summary[status] = value;
         }
 
         if (!root.TryGetProperty("results", out var resultsElement) || resultsElement.ValueKind != JsonValueKind.Array)
         {
-            return ReportReadResult.Fail("The report has no `results`. Generate it again with the installed `aak`.");
+            return ReportReadResult.Fail(ReportProblem.MissingResults);
         }
 
         var findings = new List<ReportFinding>(resultsElement.GetArrayLength());
@@ -86,13 +113,13 @@ public static class ReportReader
             var position = findings.Count + 1;
             if (item.ValueKind != JsonValueKind.Object)
             {
-                return ReportReadResult.Fail($"Result {position} is not an object. This version of AAK Studio cannot read the report.");
+                return ReportReadResult.Fail(ReportProblem.InvalidResult, position: position);
             }
 
             var status = Text(item, "status");
             if (status is null || !counted.ContainsKey(status))
             {
-                return ReportReadResult.Fail($"Result {position} has an unknown status `{status}`. This version of AAK Studio cannot read the report.");
+                return ReportReadResult.Fail(ReportProblem.UnknownStatus, status ?? "", position);
             }
 
             var rule = Text(item, "rule");
@@ -100,7 +127,7 @@ public static class ReportReader
             var message = Text(item, "message");
             if (string.IsNullOrEmpty(rule) || string.IsNullOrEmpty(scope) || message is null)
             {
-                return ReportReadResult.Fail($"Result {position} has no rule, scope or message. Generate the report again with the installed `aak`.");
+                return ReportReadResult.Fail(ReportProblem.IncompleteResult, position: position);
             }
 
             counted[status]++;
@@ -113,14 +140,15 @@ public static class ReportReader
                 Text(item, "reference") ?? "",
                 item.TryGetProperty("evidence", out var evidence) ? evidence.GetRawText() : "{}",
                 Text(item, "waiver"),
-                Text(item, "review")));
+                Text(item, "review"),
+                Text(item, "reviewFingerprint")));
         }
 
         foreach (var status in FindingStatus.All)
         {
             if (counted[status] != summary[status])
             {
-                return ReportReadResult.Fail($"The report summary says {summary[status]} {status} but its results contain {counted[status]}. The file was modified or truncated.");
+                return ReportReadResult.Fail(ReportProblem.SummaryMismatch, status, declared: summary[status], found: counted[status]);
             }
         }
 

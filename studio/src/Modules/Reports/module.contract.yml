@@ -1,13 +1,14 @@
 id: reports
 name: Reports
 purpose: >
-  Read AAK validation reports without changing them and select their findings
-  for a person to inspect.
+  Read AAK validation reports without changing them, select their findings for
+  a person to inspect, and compare two reports without inventing matches.
 intent:
   aliases:
     - report browsing
     - validation report
     - findings
+    - report comparison
 ownership:
   domain: report browsing
   authoritative_data: []
@@ -15,6 +16,7 @@ risk:
   default: medium
   reasons:
     - Wrong counts or a hidden finding would misrepresent the architecture state
+    - A wrong pairing would report a change that did not happen
 invariants:
   - domain/contexts/report-browsing.md#invariants
 architecture_decisions:
