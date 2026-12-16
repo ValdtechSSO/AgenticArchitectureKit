@@ -3,21 +3,38 @@
   "version": 1,
   "reviews": [
     {
-      "id": "STUDIO-FEAT001-REPORT-BROWSING",
+      "id": "STUDIO-FEAT001-REPORTS-FEATURES",
       "rule": "FEAT001",
       "ruleDigest": "sha256:42975e7c9dea2d5f0758f37a76cc7439dfcffc9b2593e4f849448c15687834c0",
       "scope": "src/Modules/Reports/Features",
-      "subjectFingerprint": "a822a030e9a1d120f45e35cb43fc6dd5a1a65ccf23ca4ac703e8ec7e18da5e46",
-      "decision": "ReportBrowsing is one cohesive feature area: reading AAK validation reports and selecting their findings share one vocabulary, one invariant set and one lifecycle.",
+      "subjectFingerprint": "ef636e8030e131bac8123b9a4aef287e098ec5c520f574d66b067b6d25083f63",
+      "decision": "ReportBrowsing (reading reports and selecting findings) and ReportComparison (pairing the findings of two reports without inventing matches) are cohesive feature areas of the reports module.",
       "authorityId": "kit-maintainers",
       "reviewedBy": ["@valdtechsecurity"],
-      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/11#issuecomment-7785752635",
+      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/12#issuecomment-7787521460",
       "authorizedBy": ["architecture/decisions/ADR-001-studio-boundary.md"],
-      "reviewedAtRevision": "8a5b7d398e222815f6cc61dd6c737c56fc358c1e",
+      "reviewedAtRevision": "c6ed1303969ceef24560020832852b098d408ec7",
       "reviewWhen": [
         "The subject fingerprint changes",
-        "A second feature area is added to the reports module",
+        "A feature area is added to or removed from the reports module",
         "Report behavior starts depending on the browser or a network service"
+      ]
+    },
+    {
+      "id": "STUDIO-CHG001-REPORTS-COMPARISON",
+      "rule": "CHG001",
+      "ruleDigest": "sha256:c4daa8abb019bc2366db3d22b50be18a75144f7f32a985d4c0c7d2713b3d9084",
+      "scope": "src/Modules/Reports",
+      "subjectFingerprint": "d5f2ca3df014d583ada13ce14ae8be7a895d2c6e63b9f54203bc02ac5f83be78",
+      "decision": "The reports module gains the ReportComparison feature area relative to P0 (e499cf8), under the existing studio boundary decision.",
+      "authorityId": "kit-maintainers",
+      "reviewedBy": ["@valdtechsecurity"],
+      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/12#issuecomment-7787521460",
+      "authorizedBy": ["architecture/decisions/ADR-001-studio-boundary.md"],
+      "reviewedAtRevision": "c6ed1303969ceef24560020832852b098d408ec7",
+      "reviewWhen": [
+        "The comparison base is no longer P0 (e499cf8)",
+        "The reports module policy changes again"
       ]
     }
   ]
