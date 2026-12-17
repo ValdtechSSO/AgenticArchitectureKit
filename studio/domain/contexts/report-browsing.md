@@ -8,6 +8,11 @@ a person find and inspect its findings. It never decides whether a rule passes.
 - **Report**: the JSON written by `aak validate --format json`.
 - **Finding**: one entry of the report's `results`.
 - **Unresolved finding**: a finding whose status is `FAIL` or `REVIEW_REQUIRED`.
+- **Comparison**: an earlier and a later report and every change between their
+  findings: appeared, disappeared, status changed, unchanged, or uncertain.
+- **Pairing**: deciding that a finding in each report is the same one, by an
+  identical review fingerprint or by being the only finding with that rule and
+  scope (or the only one with identical content).
 
 ## Invariants
 
@@ -26,3 +31,10 @@ as AAK wrote them and are never interpreted as markup or instructions.
 
 A report opened from disk is read only in the page. It is not uploaded, stored,
 or sent to any service.
+
+### Comparison never invents a match
+
+Two findings are paired only by an identical review fingerprint that is unique
+on both sides, or by being the single candidate of their rule and scope (or the
+single one with identical message and evidence) on both sides. Anything else is
+shown as uncertain with every candidate, and no change is claimed for it.

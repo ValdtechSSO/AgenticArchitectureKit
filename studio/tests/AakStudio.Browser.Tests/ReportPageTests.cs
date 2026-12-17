@@ -191,7 +191,9 @@ public sealed class ReportPageTests(StudioFixture fixture, ITestOutputHelper out
     private static async Task<string> FirstRuleAsync(IPage page) =>
         (await page.Locator("#findings-grid [role=gridcell][aria-rowindex='1'][aria-colindex='2']").TextContentAsync() ?? "").Trim();
 
-    private async Task<IBrowser> LaunchAsync(string browserName) => browserName switch
+    private Task<IBrowser> LaunchAsync(string browserName) => LaunchAsync(fixture, browserName);
+
+    internal static async Task<IBrowser> LaunchAsync(StudioFixture fixture, string browserName) => browserName switch
     {
         "chromium" => await fixture.Playwright.Chromium.LaunchAsync(),
         "firefox" => await fixture.Playwright.Firefox.LaunchAsync(),

@@ -16,6 +16,9 @@ thin dogfooding host; installed users invoke the `aak` console entrypoint.
   provider implementations in separately distributed entry points.
 - Read `data/guides/long-running-execution.md` before changing checkpoint,
   resume-receipt, workspace-fingerprint, or retained test-evidence behavior.
+- Read `architecture/decisions/ADR-005-studio-bridge-runs-the-cli.md` before
+  changing `studio_cli.py` or `studio_server.py`: the bridge runs the CLI as a
+  fixed subprocess and returns its report unchanged.
 
 ## Local rules
 
@@ -24,3 +27,5 @@ thin dogfooding host; installed users invoke the `aak` console entrypoint.
 - A waiver produces `WAIVED`, never `PASS`.
 - Semantic acceptance is bound to the finding fingerprint and produces `REVIEWED`.
 - Execution checkpoints are runtime evidence and never architecture authority.
+- The `aak studio` bridge never evaluates a rule, never passes a browser value to
+  the CLI verbatim, and serves only the published assets on loopback.

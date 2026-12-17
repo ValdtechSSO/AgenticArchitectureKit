@@ -49,6 +49,7 @@ created and evolved by coding agents.
 - Validator tests: `python3 -m unittest discover -s tests -v`
 - Architecture check: `aak validate --fail-on-review`
 - AAK Studio architecture check: `aak validate --root studio --fail-on-review`
+- AAK Studio bridge: `aak studio --assets studio/artifacts/browser` (ADR-005)
 - Context index: `aak context index`
 - Long-task state: `aak checkpoint status --task-id TASK --plan PLAN.md`
 - CLI help: `aak --help`

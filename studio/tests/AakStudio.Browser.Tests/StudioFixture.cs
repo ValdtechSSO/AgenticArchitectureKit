@@ -26,6 +26,11 @@ public sealed class StudioFixture : IAsyncLifetime
 
     public string NotAReport { get; private set; } = "";
 
+    /// <summary>The dotnet-invalid report one step later: its first FAIL fixed and its review accepted.</summary>
+    public string LaterReport { get; private set; } = "";
+
+    public string LaterFixedRule { get; private set; } = "";
+
     public long PublishedBytes { get; private set; }
 
     public long BrotliBytes { get; private set; }
@@ -52,6 +57,20 @@ public sealed class StudioFixture : IAsyncLifetime
         TruncatedReport = await WriteAsync("truncated.json", truncated.ToJsonString());
 
         NotAReport = await WriteAsync("package.json", """{"name":"not-a-report"}""");
+
+        var later = invalid.DeepClone().AsObject();
+        var laterResults = later["results"]!.AsArray();
+        var fixedFinding = laterResults.First(r => r!["status"]!.GetValue<string>() == "FAIL")!;
+        LaterFixedRule = fixedFinding["rule"]!.GetValue<string>();
+        laterResults.Remove(fixedFinding);
+        var reviewed = laterResults.First(r => r!["status"]!.GetValue<string>() == "REVIEW_REQUIRED")!;
+        reviewed["status"] = "REVIEWED";
+        reviewed["review"] = "FIXTURE-REVIEW";
+        later["summary"]!["FAIL"] = later["summary"]!["FAIL"]!.GetValue<int>() - 1;
+        later["summary"]!["REVIEW_REQUIRED"] = later["summary"]!["REVIEW_REQUIRED"]!.GetValue<int>() - 1;
+        later["summary"]!["REVIEWED"] = later["summary"]!["REVIEWED"]!.GetValue<int>() + 1;
+        later["generatedAt"] = "2099-01-01T00:00:00Z";
+        LaterReport = await WriteAsync("later.json", later.ToJsonString());
 
         foreach (var file in Directory.EnumerateFiles(Server.Root, "*", SearchOption.AllDirectories))
         {

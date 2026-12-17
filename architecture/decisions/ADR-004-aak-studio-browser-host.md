@@ -7,6 +7,9 @@ during the P0 implementation session of `docs/AAK_WASM_UI_IMPLEMENTATION_PLAN.md
 The pull request that introduces this record confirms it through repository
 review.
 
+The bridge-execution clause ("calls existing functions in process") is
+superseded by `architecture/decisions/ADR-005-studio-bridge-runs-the-cli.md`.
+
 ## Context
 
 The kit is a Python validator with thin command-line hosts (ADR-001). The
