@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-architecture-kit-studio"
+# Always the same version as agentic-architecture-kit (ADR-006); tests/test_studio_packaging.py enforces it.
+version = "0.5.0"
+description = "Published AAK Studio browser assets for `aak studio` (install agentic-architecture-kit[ui])"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+authors = [{ name = "Valdtech" }]
+keywords = ["architecture", "agents", "governance", "webassembly"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+]
+
+[project.urls]
+Repository = "https://github.com/ValdtechSSO/AgenticArchitectureKit"
+Documentation = "https://github.com/ValdtechSSO/AgenticArchitectureKit/blob/main/docs/studio.md"
+
+[tool.setuptools]
+packages = ["agentic_architecture_kit_studio"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+agentic_architecture_kit_studio = ["assets/**/*"]

@@ -19,6 +19,7 @@ internal sealed class BridgePanel(Action<ValidationReport, string> showReport) :
     protected override Node Build()
     {
         var labels = Inject<Labels>();
+        var state = Inject<StudioState>();
         var connection = new Signal<string>("checking");
         var project = new Signal<string>("");
         var revision = new Signal<string>("");
@@ -50,6 +51,11 @@ internal sealed class BridgePanel(Action<ValidationReport, string> showReport) :
             revision.Value = ReportView.Short(Field(data, "repositoryRevision") ?? "");
             dirty.Value = data.TryGetProperty("worktreeDirty", out var value) && value.ValueKind == JsonValueKind.True;
             kitVersion.Value = Field(data, "kitVersion") ?? "";
+            if (data.TryGetProperty("inputs", out var inputs) && inputs.ValueKind == JsonValueKind.Object)
+            {
+                var current = (Field(inputs, "repositoryRevision") ?? "", Field(inputs, "policyDigest") ?? "");
+                if (state.SessionInputs.Peek() != current) state.SessionInputs.Value = current;
+            }
         }
 
         void Heartbeat()

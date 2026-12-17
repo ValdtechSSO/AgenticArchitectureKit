@@ -15,19 +15,27 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: studio/global.json
       - name: Verify release tag matches package version
         run: |
           AAK_PACKAGE_VERSION=$(python3 -c 'import pathlib, re; print(re.search(r"^version = \"([^\"]+)\"", pathlib.Path("pyproject.toml").read_text(), re.MULTILINE).group(1))')
           test "v${AAK_PACKAGE_VERSION}" = "${GITHUB_REF_NAME}"
-      - name: Build distribution
+      - name: Build distributions
         run: |
           python3 -m pip install build twine
+          dotnet publish studio/src/Hosts/Browser -c Release -o studio/artifacts/browser
+          python3 studio/packaging/stage_assets.py studio/artifacts/browser
           python3 -m build
+          python3 -m build --outdir dist studio/packaging
           python3 -m twine check dist/*
+      - name: Verify distributions outside the checkout without .NET
+        run: python3 studio/packaging/verify_install.py dist
       - name: Verify wheel in isolation
         run: |
           python3 -m venv /tmp/aak-release
-          /tmp/aak-release/bin/pip install --no-deps dist/*.whl
+          /tmp/aak-release/bin/pip install --no-deps dist/agentic_architecture_kit-*.whl
           /tmp/aak-release/bin/aak --version
           /tmp/aak-release/bin/aak core > /dev/null
           /tmp/aak-release/bin/aak guide bootstrap > /dev/null

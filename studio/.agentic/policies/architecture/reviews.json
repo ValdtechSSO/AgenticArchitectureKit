@@ -7,17 +7,17 @@
       "rule": "FEAT001",
       "ruleDigest": "sha256:42975e7c9dea2d5f0758f37a76cc7439dfcffc9b2593e4f849448c15687834c0",
       "scope": "src/Modules/Reports/Features",
-      "subjectFingerprint": "ef636e8030e131bac8123b9a4aef287e098ec5c520f574d66b067b6d25083f63",
-      "decision": "ReportBrowsing (reading reports and selecting findings) and ReportComparison (pairing the findings of two reports without inventing matches) are cohesive feature areas of the reports module.",
+      "subjectFingerprint": "2be6841e486eea4dee1f58f97aa47a22623c1f6c54682b10922473c0f1089c22",
+      "decision": "ArchitectureMap (mapping the engine's architecture view without judging it), ReportBrowsing (reading reports and selecting findings) and ReportComparison (pairing the findings of two reports without inventing matches) are cohesive feature areas of the reports module.",
       "authorityId": "kit-maintainers",
       "reviewedBy": [
         "@valdtechsecurity"
       ],
-      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/12#issuecomment-7787521460",
+      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/14#issuecomment-7789913094",
       "authorizedBy": [
         "architecture/decisions/ADR-001-studio-boundary.md"
       ],
-      "reviewedAtRevision": "c6ed1303969ceef24560020832852b098d408ec7",
+      "reviewedAtRevision": "b1412abd916ccf0d24808979e5a69bc0df760641",
       "reviewWhen": [
         "The subject fingerprint changes",
         "A feature area is added to or removed from the reports module",

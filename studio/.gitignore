@@ -1,3 +1,7 @@
 artifacts/
 .agentic/runtime/
 .agentic/generated/
+packaging/agentic_architecture_kit_studio/assets/
+packaging/build/
+packaging/dist/
+packaging/*.egg-info/

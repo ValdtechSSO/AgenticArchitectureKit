@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from types import SimpleNamespace
+
 from . import __version__
 from .contracts import load_json, load_yaml_subset
 from .semantic_observers import observe_architecture
@@ -65,6 +67,13 @@ def _contract(root: Path, module: dict[str, Any], file_name: str) -> dict[str, A
         return {}
     value = load_yaml_subset(path)
     return value if isinstance(value, dict) else {}
+
+
+def _canonical_digest(value: Any) -> str:
+    # Same canonical form as `aak validate`, so a view and a report taken from the same inputs carry equal digests.
+    from .validate_cli import _canonical_digest as canonical
+
+    return canonical(value)
 
 
 def build_index(
@@ -163,6 +172,96 @@ def build_index(
         "observations": {**meta, "semantic": bundle.semantic.as_dict()},
         "documents": {**meta, "items": [{"path": item, "provenance": "observed"} for item in documents]},
         "tests": {**meta, "items": [{"path": item, "provenance": "observed"} for item in tests]},
+    }
+
+
+def architecture_view(
+    root: Path,
+    policy: dict[str, Any],
+    toolchain: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Declared and observed architecture for one snapshot, without writing anything.
+
+    Each observed edge is resolved to its declared owners with the validator's own ownership helpers. The view states
+    what was declared and what was observed; it never judges whether an edge is allowed, which only `aak validate` does.
+    """
+    from .engine import _namespace_owners, _source_project_paths
+
+    root = root.resolve()
+    bundle = observe_architecture(root, policy, toolchain)
+    index = build_index(root, policy, toolchain, bundle)
+    shim = SimpleNamespace(policy=policy)
+    declared_projects = {item["path"]: item for item in policy["projects"]}
+    observed_projects = {item["path"]: item for item in index["projects"]["items"]}
+
+    def owner_label(owner: dict[str, Any] | None) -> str | None:
+        return f"{owner['kind']}:{owner['id']}" if owner else None
+
+    def namespace_owner(namespace: str) -> tuple[str | None, list[str]]:
+        owners = sorted({f"{kind}:{owner_id}" for kind, owner_id, _ in _namespace_owners(shim, namespace)})
+        return (owners[0] if len(owners) == 1 else None), owners
+
+    edges = []
+    for item in index["dependencies"]["items"]:
+        if item["kind"] == "project-reference":
+            edges.append({
+                **item,
+                "level": "project",
+                "fromProject": item["from"],
+                "toProject": item["to"],
+                "fromOwner": owner_label(declared_projects.get(item["from"], {}).get("owner")),
+                "toOwner": owner_label(declared_projects.get(item["to"], {}).get("owner")),
+                "resolved": item["to"] in observed_projects,
+            })
+            continue
+        source_projects = _source_project_paths(item.get("sourcePath") or "", observed_projects)
+        source_owner, source_candidates = namespace_owner(item["from"])
+        target_owner, target_candidates = namespace_owner(item["to"])
+        edges.append({
+            **item,
+            "level": "source",
+            "fromProject": source_projects[0] if len(source_projects) == 1 else None,
+            "toProject": item.get("targetProjectPath"),
+            "fromOwner": source_owner,
+            "toOwner": target_owner,
+            "fromOwnerCandidates": source_candidates,
+            "toOwnerCandidates": target_candidates,
+            "resolved": target_owner is not None,
+        })
+
+    return {
+        **_metadata(root),
+        "inputs": {
+            "repositoryRevision": _revision(root),
+            "policyDigest": _canonical_digest(policy),
+            "observedDigest": _canonical_digest(bundle.as_dict()),
+        },
+        "project": policy["project"],
+        "adapter": policy["adapter"],
+        "declared": {
+            "modules": [
+                {"id": item["id"], "root": item["root"], "featureAreas": item.get("featureAreas", []),
+                 "namespacePatterns": item.get("namespacePatterns", [])}
+                for item in policy["modules"]
+            ],
+            "hosts": [
+                {"id": item["id"], "root": item["root"], "namespacePatterns": item.get("namespacePatterns", [])}
+                for item in policy["hosts"]
+            ],
+            "projects": [
+                {"path": item["path"], "name": item["name"], "owner": owner_label(item.get("owner")), "role": item.get("role")}
+                for item in policy["projects"]
+            ],
+            "allowedProjectDependencies": policy.get("allowedProjectDependencies", []),
+            "dependencyRules": policy.get("dependencyRules", []),
+        },
+        "observed": {
+            "modules": list(bundle.architecture.modules),
+            "hosts": list(bundle.architecture.hosts),
+            "projects": index["projects"]["items"],
+            "edges": edges,
+            "semantic": index["observations"]["semantic"],
+        },
     }
 
 

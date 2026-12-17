@@ -231,6 +231,31 @@ class StudioBridgeTests(unittest.TestCase):
         for rule in ("XYZ999", "dep001", "DEP001;ls", "..%2f"):
             self.assertEqual(404, bridge.api("GET", f"/rules/{rule}")[0], rule)
 
+    # ------------------------------------------------------- architecture
+
+    def test_architecture_view_and_impact_of_a_path_from_it(self) -> None:
+        bridge = self._bridge()
+        self.assertEqual((400, "path-not-in-view"), self._impact(bridge, "src/Example.csproj"))
+
+        status, envelope = bridge.api("GET", "/architecture")
+        self.assertEqual(200, status)
+        view = envelope["data"]
+        session = bridge.api("GET", "/session")[1]["data"]
+        self.assertEqual(session["inputs"]["policyDigest"], view["inputs"]["policyDigest"])
+        self.assertTrue(any(edge["toOwner"] == "host:cli" for edge in view["observed"]["edges"]))
+
+        status, envelope = bridge.api("POST", "/impact", {"path": "src/Example.csproj"})
+        self.assertEqual(200, status)
+        self.assertEqual("src/Example.csproj", envelope["data"]["path"])
+        self.assertEqual(["src/Example.csproj"], [owner["path"] for owner in envelope["data"]["owners"]])
+        for value in ("../secret", "/etc/passwd", "--help", "src//Example.csproj", "src/./Example.csproj", "README.md"):
+            self.assertEqual(400, self._impact(bridge, value)[0], value)
+        self.assertEqual(400, bridge.api("POST", "/impact", {"path": "src/Example.csproj", "extra": 1})[0])
+
+    def _impact(self, bridge: Bridge, path: str) -> tuple[int, str]:
+        status, envelope = bridge.api("POST", "/impact", {"path": path})
+        return status, envelope.get("error", {}).get("code", "")
+
     # ----------------------------------------------------------------- assets
 
     def test_only_published_assets_are_served(self) -> None:
@@ -266,7 +291,7 @@ class StudioBridgeTests(unittest.TestCase):
         with contextlib.redirect_stderr(errors):
             code = studio_cli.run(["--root", str(REPOSITORY_ROOT), "--assets", str(self.base / "nothing")])
         self.assertEqual(2, code)
-        self.assertIn("dotnet publish", errors.getvalue())
+        self.assertIn("index.html is missing", errors.getvalue())
 
 
 if __name__ == "__main__":

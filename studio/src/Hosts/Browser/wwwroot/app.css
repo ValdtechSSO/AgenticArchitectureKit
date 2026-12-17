@@ -141,3 +141,27 @@ body {
 .studio-action-primary { border-color: var(--dnet-sys-primary); background: var(--dnet-sys-primary); color: var(--dnet-sys-on-primary, #fff); }
 .studio-action:disabled { opacity: 0.55; cursor: not-allowed; }
 .studio-action:focus-visible, .studio-check input:focus-visible { outline: 2px solid var(--dnet-sys-primary); outline-offset: 2px; }
+
+.studio-table { width: 100%; border-collapse: collapse; background: var(--dnet-sys-surface); border-radius: var(--dnet-sys-radius-md, 8px); overflow: hidden; }
+.studio-table th, .studio-table td { padding: 8px 12px; border-bottom: 1px solid var(--dnet-sys-outline-variant, #e4e4e7); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.studio-table th { font-size: 0.75rem; color: var(--dnet-sys-on-surface-muted); font-weight: 600; }
+.studio-map { overflow-x: auto; padding: 12px; border-radius: var(--dnet-sys-radius-md, 8px); background: var(--dnet-sys-surface); }
+.studio-map svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.studio-map-owner { cursor: pointer; }
+.studio-map-owner rect { fill: var(--dnet-sys-surface-variant); stroke: var(--dnet-sys-outline, #d4d4d8); stroke-width: 1.5; }
+.studio-map-owner-selected rect, .studio-map-owner:focus-visible rect { stroke: var(--dnet-sys-primary); stroke-width: 3; }
+.studio-map-owner:focus { outline: none; }
+.studio-map-kind { font-size: 11px; fill: var(--dnet-sys-on-surface-muted); }
+.studio-map-name { font-size: 14px; font-weight: 600; fill: var(--dnet-sys-on-surface-emphasis); }
+.studio-map-link line { stroke: var(--dnet-sys-on-surface-muted); stroke-width: 2; }
+.studio-map-link-violated line { stroke: var(--dnet-sys-error, #b91c1c); stroke-width: 3; }
+.studio-map-arrow { fill: var(--dnet-sys-on-surface-muted); }
+.studio-map-arrow-violated { fill: var(--dnet-sys-error, #b91c1c); }
+.studio-map-count { font-size: 12px; fill: var(--dnet-sys-on-surface-emphasis); }
+.studio-link { padding: 0; border: 0; background: none; color: var(--dnet-sys-primary); font: inherit; text-decoration: underline; cursor: pointer; }
+.studio-link:disabled { color: var(--dnet-sys-on-surface-subtle); cursor: not-allowed; }
+.studio-link:focus-visible { outline: 2px solid var(--dnet-sys-primary); outline-offset: 2px; }
+.studio-expanded, .studio-impact { display: grid; gap: 12px; }
+.studio-finding-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.studio-tag { padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: var(--dnet-sys-surface-variant); }
+.studio-tag-fail { background: var(--dnet-sys-error-container, #fdecea); color: var(--dnet-sys-on-error-container, #7f1d1d); }

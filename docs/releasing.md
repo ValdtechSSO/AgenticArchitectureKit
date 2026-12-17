@@ -10,7 +10,8 @@ has explicitly authorized that release.
 
 1. Create or reserve the `agentic-architecture-kit` project on PyPI.
 2. Configure a PyPI trusted publisher for this GitHub repository, workflow
-   `publish.yml`, environment `pypi`.
+   `publish.yml`, environment `pypi`, for both `agentic-architecture-kit` and
+   `agentic-architecture-kit-studio` (ADR-006).
 3. Create the protected GitHub environment `pypi` and restrict deployment to
    authorized maintainers and release tags.
 4. Apply the branch and CODEOWNERS controls in
@@ -21,8 +22,11 @@ short-lived identity token only in its publish job.
 
 ## Release procedure
 
-1. Update the version consistently in `pyproject.toml`, the package, the
-   toolchain template, immutable schema URLs, examples, and documentation.
+1. Update the version consistently in `pyproject.toml` (including the `ui`
+   extra pin), the package, `studio/packaging/` (its `pyproject.toml` and
+   package version), the toolchain templates, immutable schema URLs, examples,
+   and documentation. `tests/test_studio_packaging.py` fails when the kit and
+   AAK Studio assets versions differ.
 2. Review rule, schema, migration, and compatibility changes.
 3. Run the conformance suite, strict self-validation, package build, and an
    isolated wheel validation against the examples.
@@ -32,8 +36,9 @@ short-lived identity token only in its publish job.
    Creating or pushing the tag alone does not trigger publication; the GitHub
    release must transition to the published state.
 6. The `Publish Python distribution` workflow builds from that release, checks
-   the tag/version match, verifies artifacts, and publishes through PyPI trusted
-   publishing.
+   the tag/version match, publishes the AAK Studio browser assets with the
+   pinned .NET SDK, builds both distributions, verifies them outside the
+   checkout without .NET, and publishes them through PyPI trusted publishing.
 7. Confirm the published artifact and update consumers through an explicit
    `.agentic/toolchain.json` change.
 

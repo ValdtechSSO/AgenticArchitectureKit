@@ -105,6 +105,20 @@ jobs:
           pwsh tests/AakStudio.Browser.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium firefox webkit
       - name: Browser tests on the published assets
         run: dotnet test tests/AakStudio.Browser.Tests -c Release --no-build --logger "console;verbosity=detailed"
+      - name: Build the kit and AAK Studio assets distributions
+        run: |
+          python3 -m pip install build
+          python3 packaging/stage_assets.py artifacts/browser
+          python3 -m build --outdir ../dist ..
+          python3 -m build --outdir ../dist packaging
+      - name: Verify the distributions outside the checkout without .NET
+        run: python3 packaging/verify_install.py ../dist
+      - name: Retain AAK Studio distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: aak-studio-distributions-${{ github.run_id }}
+          path: dist/
+          if-no-files-found: error
       - name: Retain AAK Studio measurements
         if: always()
         uses: actions/upload-artifact@v7

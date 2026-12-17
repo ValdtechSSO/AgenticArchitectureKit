@@ -17,7 +17,7 @@ public static partial class Program
     public static void Start()
     {
         var labels = new Labels(StudioBrowser.GetLanguage());
-        var services = new Services().AddDnet(labels.Spanish ? "es-ES" : "en-US").Add(labels);
+        var services = new Services().AddDnet(labels.Spanish ? "es-ES" : "en-US").Add(labels).Add(new StudioState());
         BrowserApp.Start(new StudioApp(), services, "#app");
     }
 }

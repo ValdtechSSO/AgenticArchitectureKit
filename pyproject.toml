@@ -17,6 +17,10 @@ classifiers = [
   "Programming Language :: Python :: 3 :: Only",
 ]
 
+[project.optional-dependencies]
+# The published AAK Studio assets for `aak studio`, always at this exact version (ADR-006).
+ui = ["agentic-architecture-kit-studio==0.5.0"]
+
 [project.urls]
 Repository = "https://github.com/ValdtechSSO/AgenticArchitectureKit"
 Documentation = "https://github.com/ValdtechSSO/AgenticArchitectureKit#readme"

@@ -165,7 +165,9 @@ public static class ReportReader
                 Text(root, "adapter")!,
                 coverage,
                 summary,
-                findings),
+                findings,
+                Text(root, "policyDigest"),
+                Text(root, "observedDigest")),
             null);
     }
 
