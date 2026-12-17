@@ -23,27 +23,6 @@
         "A feature area is added to or removed from the reports module",
         "Report behavior starts depending on the browser or a network service"
       ]
-    },
-    {
-      "id": "STUDIO-CHG001-REPORTS-GOVERNANCE-RECORDS",
-      "rule": "CHG001",
-      "ruleDigest": "sha256:c4daa8abb019bc2366db3d22b50be18a75144f7f32a985d4c0c7d2713b3d9084",
-      "scope": "src/Modules/Reports",
-      "subjectFingerprint": "efc1fab0cc7cbd01fb8c3836ca0ed7663443ae89d462f9bc614249a36a684fc0",
-      "decision": "The reports module gains the GovernanceRecords feature area relative to main (4098dc2), under the existing studio boundary decision.",
-      "authorityId": "kit-maintainers",
-      "reviewedBy": [
-        "@valdtechsecurity"
-      ],
-      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/18#issuecomment-7792773184",
-      "authorizedBy": [
-        "architecture/decisions/ADR-001-studio-boundary.md"
-      ],
-      "reviewedAtRevision": "74408ee81c4290d5869e57ee17f78217102c248d",
-      "reviewWhen": [
-        "The comparison base is no longer main (4098dc2)",
-        "The reports module policy changes again"
-      ]
     }
   ]
 }

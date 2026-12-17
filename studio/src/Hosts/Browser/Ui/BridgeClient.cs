@@ -107,6 +107,21 @@ internal static class BridgeClient
         Call("POST", "/governance/waiver-draft", System.Text.Encoding.UTF8.GetString(stream.ToArray()), done);
     }
 
+    public static void PreviewSetup(IReadOnlyDictionary<string, string> options, Action<BridgeAnswer> done)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            foreach (var (name, value) in options) writer.WriteString(name, value);
+            writer.WriteEndObject();
+        }
+        Call("POST", "/setup/preview", System.Text.Encoding.UTF8.GetString(stream.ToArray()), done);
+    }
+
+    public static void ApplySetup(string id, Action<BridgeAnswer> done) =>
+        Call("POST", "/setup/" + Uri.EscapeDataString(id) + "/apply", "{\"confirm\":true}", done);
+
     public static void GetArchitecture(Action<BridgeAnswer> done) => Call("GET", "/architecture", "", done);
 
     public static void GetImpact(string path, Action<BridgeAnswer> done)

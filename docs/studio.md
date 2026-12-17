@@ -38,7 +38,7 @@ Ctrl+C to stop.
 | `--temporary` | Let the system choose a free port. Data the page keeps in the browser does not carry over. |
 | `--assets DIR` | Serve published assets from a directory instead of the installed package (also `AAK_STUDIO_ASSETS`). |
 | `--timeout S` | Stop a validation that runs longer than S seconds (default 300). |
-| `--allow-edits` | Let this session change a module's feature areas in project policy (see **Policy**). Without it, nothing can be written. |
+| `--allow-edits` | Let this session change a module's feature areas in project policy (see **Policy**) and create setup files (see **Setup**). Without it, nothing can be written. |
 
 ## What you can do
 
@@ -75,6 +75,15 @@ Ctrl+C to stop.
   template, or draft a waiver for a failing finding, and copy it. AAK Studio
   never writes, approves or merges a review or waiver: the authority completes
   the draft and records it through a reviewed pull request.
+- **Setup** (connected only): a stepper to adopt AAK in the repository
+  `aak studio` was started on, or to initialize a new project there. Answer the
+  governance questions (CODEOWNER, authority, protected branch, adapter, GitHub
+  CI) and press **Preview**: `aak adopt` or `aak init` runs in an isolated
+  staging copy and you see every file it would create with its content, the
+  existing files it keeps, the required actions, and a validation of the
+  result. With `--allow-edits` you can then create the files: only files that do
+  not exist are created, existing work is never overwritten, a failed create
+  removes everything the operation created, and nothing is committed.
 - Labels are available in English and Spanish. Rule identifiers, scopes,
   messages and evidence are never translated.
 
@@ -113,4 +122,4 @@ request, requires the session secret for its API, allows no cross-origin
 access, and serves only the installed assets. It writes nothing unless started
 with `--allow-edits`, and even then never stages, commits or pushes. Each validation runs the CLI as a
 subprocess with a fixed argument vector; a Git base is resolved to a commit
-before use. See ADR-004 to ADR-007 under `architecture/decisions/`.
+before use. See ADR-004 to ADR-008 under `architecture/decisions/`.

@@ -21,7 +21,9 @@ thin dogfooding host; installed users invoke the `aak` console entrypoint.
   fixed subprocess and returns its report unchanged. Read
   `architecture/decisions/ADR-007-studio-policy-edits.md` before changing
   `studio_edits.py`: writes exist only with `--allow-edits`, replace one value's
-  bytes, are validated in a snapshot, and are never committed.
+  bytes, are validated in a snapshot, and are never committed. Read
+  `architecture/decisions/ADR-008-studio-project-setup.md` before changing
+  `studio_setup.py`: setup previews in staging and only creates new files.
 
 ## Local rules
 
