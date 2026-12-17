@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from . import __version__, studio_edits
+from . import __version__, governance, studio_edits
 from .resources import read_json as read_bundled_json
 
 API_VERSION = 1
@@ -144,6 +144,7 @@ class StudioSession:
         self._rule_ids = frozenset(item["id"] for item in read_bundled_json("data/rules.json")["rules"])
         self._view_paths: frozenset[str] = frozenset()
         self._tasks: dict[str, str] = {}
+        self._governance: dict[str, Any] | None = None
 
     # ------------------------------------------------------------------ session
 
@@ -183,6 +184,7 @@ class StudioSession:
             "operations": [
                 "GET /session", "POST /validations", "GET /validations/{id}", "DELETE /validations/{id}", "GET /rules/{rule}",
                 "GET /architecture", "POST /impact", "GET /tasks", "GET /tasks/{id}",
+                "GET /governance", "POST /governance/review-template", "POST /governance/waiver-draft",
             ] + (["POST /edits/feature-areas", "POST /edits/{id}/apply"] if self.allow_edits else []),
             "observation": observation,
             "activeValidation": active,
@@ -398,6 +400,73 @@ class StudioSession:
             "committed": False,
         }
 
+    # -------------------------------------------------------- governance (P7)
+
+    def _records(self, name: str, key: str) -> list[Any]:
+        path = self.root / ".agentic/policies/architecture" / name
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        value = document.get(key, []) if isinstance(document, dict) else []
+        return value if isinstance(value, list) else []
+
+    def governance(self) -> dict[str, Any]:
+        """Reviews, waivers and authorities as declared, with a fresh validation that states how the engine applies them."""
+        report = self._run_cli(["validate", "--root", str(self.root), "--format", "json"], "validation", accept=(0, 1))
+        try:
+            authorities = json.loads((self.root / ".agentic/policies/architecture/authorities.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            authorities = None
+        snapshot = {
+            "report": report,
+            "reviews": self._records("reviews.json", "reviews"),
+            "waivers": self._records("waivers.json", "waivers"),
+            "authorities": authorities,
+            "files": {
+                "reviews": ".agentic/policies/architecture/reviews.json",
+                "waivers": ".agentic/policies/architecture/waivers.json",
+            },
+        }
+        with self._lock:
+            self._governance = snapshot
+        return snapshot
+
+    def _current_governance(self) -> dict[str, Any]:
+        with self._lock:
+            snapshot = self._governance
+        if snapshot is None:
+            raise StudioError(HTTPStatus.CONFLICT, "governance-not-loaded", "Load the governance view before preparing a draft.")
+        return snapshot
+
+    def review_template(self, fingerprints: Any) -> dict[str, Any]:
+        if not isinstance(fingerprints, list) or not fingerprints or not all(isinstance(item, str) for item in fingerprints):
+            raise StudioError(HTTPStatus.BAD_REQUEST, "invalid-request", "Send the `fingerprints` of the pending findings to review.")
+        snapshot = self._current_governance()
+        report = snapshot["report"]
+        if not isinstance(snapshot["authorities"], dict) or "enforcement" not in snapshot["authorities"]:
+            raise StudioError(HTTPStatus.UNPROCESSABLE_ENTITY, "no-authority", "The repository declares no review authority.")
+        selected = [item for item in report.get("results", []) if item.get("reviewFingerprint") in set(fingerprints)]
+        missing = set(fingerprints) - {item.get("reviewFingerprint") for item in selected}
+        if missing:
+            raise StudioError(HTTPStatus.BAD_REQUEST, "unknown-fingerprint", "A fingerprint does not match a pending finding of the loaded validation.")
+        entries = governance.review_template(selected, snapshot["authorities"], report.get("repositoryRevision", ""))
+        return {"file": snapshot["files"]["reviews"], "reviews": entries}
+
+    def waiver_draft(self, rule: Any, scope: Any) -> dict[str, Any]:
+        if not isinstance(rule, str) or not isinstance(scope, str):
+            raise StudioError(HTTPStatus.BAD_REQUEST, "invalid-request", "Send the `rule` and `scope` of a failing finding.")
+        snapshot = self._current_governance()
+        finding = next((item for item in snapshot["report"].get("results", [])
+                        if item.get("rule") == rule and item.get("scope") == scope and item.get("status") == "FAIL"), None)
+        if finding is None:
+            raise StudioError(HTTPStatus.BAD_REQUEST, "not-waivable", "No failing finding with this rule and scope exists in the loaded validation.")
+        try:
+            draft = governance.waiver_draft(finding, (item.get("id", "") for item in snapshot["waivers"] if isinstance(item, dict)))
+        except ValueError as error:
+            raise StudioError(HTTPStatus.BAD_REQUEST, "not-waivable", str(error)) from None
+        return {"file": snapshot["files"]["waivers"], "waiver": draft, "placeholder": governance.WAIVER_DECISION_PLACEHOLDER}
+
     def tasks(self) -> Any:
         listing = self._run_cli(["checkpoint", "list", "--root", str(self.root)], "task list")
         known: dict[str, str] = {}
@@ -575,6 +644,18 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._data(HTTPStatus.OK, session.cancel(parts[1]).describe())
         elif len(parts) == 2 and parts[0] == "rules" and method == "GET":
             self._data(HTTPStatus.OK, session.explain(parts[1]))
+        elif parts == ["governance"] and method == "GET":
+            self._data(HTTPStatus.OK, session.governance())
+        elif parts == ["governance", "review-template"] and method == "POST":
+            body = self._body()
+            if set(body) - {"fingerprints"}:
+                raise StudioError(HTTPStatus.BAD_REQUEST, "invalid-request", "Send only `fingerprints`.")
+            self._data(HTTPStatus.OK, session.review_template(body.get("fingerprints")))
+        elif parts == ["governance", "waiver-draft"] and method == "POST":
+            body = self._body()
+            if set(body) - {"rule", "scope"}:
+                raise StudioError(HTTPStatus.BAD_REQUEST, "invalid-request", "Send only `rule` and `scope`.")
+            self._data(HTTPStatus.OK, session.waiver_draft(body.get("rule"), body.get("scope")))
         elif parts == ["tasks"] and method == "GET":
             self._data(HTTPStatus.OK, session.tasks())
         elif len(parts) == 2 and parts[0] == "tasks" and method == "GET":

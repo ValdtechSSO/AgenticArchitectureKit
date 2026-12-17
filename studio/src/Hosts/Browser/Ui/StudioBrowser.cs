@@ -29,6 +29,9 @@ internal static partial class StudioBrowser
     [JSImport("after", Module)]
     internal static extern void After(int milliseconds, Action callback);
 
+    [JSImport("copyText", Module)]
+    internal static extern void CopyText(string text);
+
     [JSImport("now", Module)]
     internal static extern double Now();
 }

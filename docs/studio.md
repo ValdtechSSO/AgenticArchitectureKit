@@ -68,6 +68,13 @@ Ctrl+C to stop.
   atomically; if it changed meanwhile, the write is refused, and if the write
   fails the original is restored. Nothing is staged or committed: review the
   change and record its decisions in a pull request.
+- **Governance** (connected only): pending reviews with their exact
+  fingerprints, review and waiver records with the state the engine gives them
+  (a stale review keeps its subject pending; a waived finding stays `WAIVED`),
+  and the declared authority. Select pending findings to prepare a review
+  template, or draft a waiver for a failing finding, and copy it. AAK Studio
+  never writes, approves or merges a review or waiver: the authority completes
+  the draft and records it through a reviewed pull request.
 - Labels are available in English and Spanish. Rule identifiers, scopes,
   messages and evidence are never translated.
 

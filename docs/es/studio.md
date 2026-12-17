@@ -73,6 +73,14 @@ detenerlo.
   el archivo de política se escribe de forma atómica; si cambió mientras tanto,
   la escritura se rechaza, y si falla se restaura el original. No se prepara ni
   se hace commit de nada: revisa el cambio y registra sus decisiones en un PR.
+- **Gobierno** (solo conectado): revisiones pendientes con su huella exacta,
+  registros de revisión y de excepción con el estado que les da el motor (una
+  revisión obsoleta deja su sujeto pendiente; un hallazgo eximido sigue
+  `WAIVED`) y la autoridad declarada. Selecciona hallazgos pendientes para
+  preparar una plantilla de revisión, o prepara un borrador de excepción para un
+  hallazgo que falla, y cópialo. AAK Studio nunca escribe, aprueba ni fusiona una
+  revisión o excepción: la autoridad completa el borrador y lo registra mediante
+  un PR revisado.
 - Las etiquetas están en español e inglés. Los identificadores de regla, los
   ámbitos, los mensajes y la evidencia nunca se traducen.
 

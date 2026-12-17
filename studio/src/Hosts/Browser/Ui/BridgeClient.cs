@@ -78,6 +78,35 @@ internal static class BridgeClient
         Call("POST", "/edits/" + Uri.EscapeDataString(id) + "/apply", System.Text.Encoding.UTF8.GetString(stream.ToArray()), done);
     }
 
+    public static void GetGovernance(Action<BridgeAnswer> done) => Call("GET", "/governance", "", done);
+
+    public static void ReviewTemplate(IReadOnlyList<string> fingerprints, Action<BridgeAnswer> done)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteStartArray("fingerprints");
+            foreach (var fingerprint in fingerprints) writer.WriteStringValue(fingerprint);
+            writer.WriteEndArray();
+            writer.WriteEndObject();
+        }
+        Call("POST", "/governance/review-template", System.Text.Encoding.UTF8.GetString(stream.ToArray()), done);
+    }
+
+    public static void WaiverDraft(string rule, string scope, Action<BridgeAnswer> done)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("rule", rule);
+            writer.WriteString("scope", scope);
+            writer.WriteEndObject();
+        }
+        Call("POST", "/governance/waiver-draft", System.Text.Encoding.UTF8.GetString(stream.ToArray()), done);
+    }
+
     public static void GetArchitecture(Action<BridgeAnswer> done) => Call("GET", "/architecture", "", done);
 
     public static void GetImpact(string path, Action<BridgeAnswer> done)

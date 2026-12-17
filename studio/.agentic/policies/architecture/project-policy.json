@@ -22,7 +22,7 @@
       "id": "reports",
       "root": "src/Modules/Reports",
       "featureRoot": "src/Modules/Reports/Features",
-      "featureAreas": ["ArchitectureMap", "ReportBrowsing", "ReportComparison", "TaskEvidence"],
+      "featureAreas": ["ArchitectureMap", "GovernanceRecords", "ReportBrowsing", "ReportComparison", "TaskEvidence"],
       "namespacePatterns": ["AakStudio.Reports", "AakStudio.Reports.*"],
       "decisionRefs": ["architecture/decisions/ADR-001-studio-boundary.md"]
     }

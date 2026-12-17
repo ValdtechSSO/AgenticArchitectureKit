@@ -54,3 +54,7 @@ export function api(method, path, body, done) {
 export function after(milliseconds, callback) {
   setTimeout(callback, milliseconds);
 }
+
+export function copyText(text) {
+  navigator.clipboard?.writeText(text).catch(() => { });
+}
