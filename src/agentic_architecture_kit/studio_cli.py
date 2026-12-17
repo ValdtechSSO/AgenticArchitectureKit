@@ -37,6 +37,11 @@ def _parser() -> argparse.ArgumentParser:
         help="Use a free port chosen by the system. Data the page keeps in the browser does not carry over to later sessions.",
     )
     parser.add_argument(
+        "--allow-edits",
+        action="store_true",
+        help="Let this session change a module's feature areas in project policy after preview and confirmation (ADR-007).",
+    )
+    parser.add_argument(
         "--timeout",
         type=float,
         default=DEFAULT_TIMEOUT_SECONDS,
@@ -87,8 +92,8 @@ def resolve_assets(value: str | None) -> tuple[Path | None, str | None]:
     return path, None
 
 
-def create_server(root: Path, assets: Path, port: int, timeout: float = DEFAULT_TIMEOUT_SECONDS) -> StudioServer:
-    return StudioServer(("127.0.0.1", port), StudioSession(root, assets, timeout))
+def create_server(root: Path, assets: Path, port: int, timeout: float = DEFAULT_TIMEOUT_SECONDS, allow_edits: bool = False) -> StudioServer:
+    return StudioServer(("127.0.0.1", port), StudioSession(root, assets, timeout, allow_edits))
 
 
 def run(arguments: list[str] | None = None) -> int:
@@ -110,7 +115,7 @@ def run(arguments: list[str] | None = None) -> int:
         return 2
 
     try:
-        server = create_server(root, assets, port, args.timeout)
+        server = create_server(root, assets, port, args.timeout, args.allow_edits)
     except OSError as error:
         if error.errno in (errno.EADDRINUSE, errno.EACCES):
             print(
@@ -125,6 +130,8 @@ def run(arguments: list[str] | None = None) -> int:
     # The secret travels in the fragment, which the browser never sends to a server or writes to its history requests.
     print(f"AAK Studio for {root}", flush=True)
     print(f"Open {server.url}#session={session.secret}", flush=True)
+    if args.allow_edits:
+        print("Editing is enabled for this session: confirmed changes are written to the worktree and never committed.", flush=True)
     if args.temporary:
         print("Temporary session: data the page keeps in the browser will not carry over to later sessions.", flush=True)
     print("Press Ctrl+C to stop.", flush=True)

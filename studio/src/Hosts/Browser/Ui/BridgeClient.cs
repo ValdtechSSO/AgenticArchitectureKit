@@ -49,6 +49,35 @@ internal static class BridgeClient
 
     public static void GetTask(string id, Action<BridgeAnswer> done) => Call("GET", "/tasks/" + Uri.EscapeDataString(id), "", done);
 
+    public static void PrepareFeatureAreas(string module, IReadOnlyList<string> areas, string baseRef, Action<BridgeAnswer> done)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("module", module);
+            writer.WriteStartArray("featureAreas");
+            foreach (var area in areas) writer.WriteStringValue(area);
+            writer.WriteEndArray();
+            if (baseRef.Trim().Length > 0) writer.WriteString("baseRef", baseRef.Trim());
+            writer.WriteEndObject();
+        }
+        Call("POST", "/edits/feature-areas", System.Text.Encoding.UTF8.GetString(stream.ToArray()), done);
+    }
+
+    public static void ApplyEdit(string id, string originalDigest, Action<BridgeAnswer> done)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            writer.WriteBoolean("confirm", true);
+            writer.WriteString("originalDigest", originalDigest);
+            writer.WriteEndObject();
+        }
+        Call("POST", "/edits/" + Uri.EscapeDataString(id) + "/apply", System.Text.Encoding.UTF8.GetString(stream.ToArray()), done);
+    }
+
     public static void GetArchitecture(Action<BridgeAnswer> done) => Call("GET", "/architecture", "", done);
 
     public static void GetImpact(string path, Action<BridgeAnswer> done)

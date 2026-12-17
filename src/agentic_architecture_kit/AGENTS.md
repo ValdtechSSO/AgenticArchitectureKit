@@ -18,7 +18,10 @@ thin dogfooding host; installed users invoke the `aak` console entrypoint.
   resume-receipt, workspace-fingerprint, or retained test-evidence behavior.
 - Read `architecture/decisions/ADR-005-studio-bridge-runs-the-cli.md` before
   changing `studio_cli.py` or `studio_server.py`: the bridge runs the CLI as a
-  fixed subprocess and returns its report unchanged.
+  fixed subprocess and returns its report unchanged. Read
+  `architecture/decisions/ADR-007-studio-policy-edits.md` before changing
+  `studio_edits.py`: writes exist only with `--allow-edits`, replace one value's
+  bytes, are validated in a snapshot, and are never committed.
 
 ## Local rules
 

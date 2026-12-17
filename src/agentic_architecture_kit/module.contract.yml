@@ -27,3 +27,4 @@ architecture_decisions:
   - architecture/decisions/ADR-002-semantic-code-intelligence.md
   - architecture/decisions/ADR-003-durable-execution-checkpoints.md
   - architecture/decisions/ADR-005-studio-bridge-runs-the-cli.md
+  - architecture/decisions/ADR-007-studio-policy-edits.md

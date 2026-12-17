@@ -17,7 +17,7 @@ internal sealed partial class StudioBridgeProcess : IAsyncDisposable
     /// <summary>The address `aak studio` printed, with the session secret in its fragment.</summary>
     public string Url { get; }
 
-    public static async Task<StudioBridgeProcess> StartAsync(string root, string assets)
+    public static async Task<StudioBridgeProcess> StartAsync(string root, string assets, params string[] options)
     {
         var start = new ProcessStartInfo("python3")
         {
@@ -25,7 +25,7 @@ internal sealed partial class StudioBridgeProcess : IAsyncDisposable
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        foreach (var argument in new[] { "-u", "tools/aak.py", "studio", "--root", root, "--assets", assets, "--temporary" })
+        foreach (var argument in new[] { "-u", "tools/aak.py", "studio", "--root", root, "--assets", assets, "--temporary" }.Concat(options))
         {
             start.ArgumentList.Add(argument);
         }

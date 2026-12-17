@@ -63,8 +63,8 @@ def _cli_report(root: Path, *arguments: str) -> tuple[int, dict]:
 
 
 class Bridge:
-    def __init__(self, root: Path, assets: Path, timeout: float = 120) -> None:
-        self.server = create_server(root, assets, 0, timeout)
+    def __init__(self, root: Path, assets: Path, timeout: float = 120, allow_edits: bool = False) -> None:
+        self.server = create_server(root, assets, 0, timeout, allow_edits)
         self.port = self.server.server_address[1]
         self.session = self.server.session
         self.thread = threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)

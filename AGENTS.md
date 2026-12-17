@@ -49,7 +49,8 @@ created and evolved by coding agents.
 - Validator tests: `python3 -m unittest discover -s tests -v`
 - Architecture check: `aak validate --fail-on-review`
 - AAK Studio architecture check: `aak validate --root studio --fail-on-review`
-- AAK Studio bridge: `aak studio --assets studio/artifacts/browser` (ADR-005)
+- AAK Studio bridge: `aak studio --assets studio/artifacts/browser` (ADR-005);
+  policy edits only with `--allow-edits` (ADR-007)
 - AAK Studio distributions (ADR-006): `python3 studio/packaging/stage_assets.py studio/artifacts/browser`,
   then `python3 studio/packaging/verify_install.py DIST` on built wheels. User guide: `docs/studio.md`.
 - Context index: `aak context index`

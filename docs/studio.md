@@ -38,6 +38,7 @@ Ctrl+C to stop.
 | `--temporary` | Let the system choose a free port. Data the page keeps in the browser does not carry over. |
 | `--assets DIR` | Serve published assets from a directory instead of the installed package (also `AAK_STUDIO_ASSETS`). |
 | `--timeout S` | Stop a validation that runs longer than S seconds (default 300). |
+| `--allow-edits` | Let this session change a module's feature areas in project policy (see **Policy**). Without it, nothing can be written. |
 
 ## What you can do
 
@@ -59,6 +60,14 @@ Ctrl+C to stop.
   tests that did not pass, invariants at risk, open risks), and every checkpoint
   on a timeline with its tests and next objective. Reading a task never writes a
   resume receipt, and AAK Studio never claims that an agent is working now.
+- **Policy** (connected only): a module's feature areas. With `--allow-edits`
+  you can add or remove areas and press **Preview**: the change is validated in
+  a temporary copy of the repository and you see the diff, the findings that
+  change, and the decisions it requires. A change with an invalid configuration
+  or a new failure is rejected. After you confirm, the policy file is written
+  atomically; if it changed meanwhile, the write is refused, and if the write
+  fails the original is restored. Nothing is staged or committed: review the
+  change and record its decisions in a pull request.
 - Labels are available in English and Spanish. Rule identifiers, scopes,
   messages and evidence are never translated.
 
@@ -94,6 +103,7 @@ Architecture view explains that it is unavailable.
 
 `aak studio` answers only on `127.0.0.1`, checks the Host and Origin of every
 request, requires the session secret for its API, allows no cross-origin
-access, and serves only the installed assets. Each validation runs the CLI as a
+access, and serves only the installed assets. It writes nothing unless started
+with `--allow-edits`, and even then never stages, commits or pushes. Each validation runs the CLI as a
 subprocess with a fixed argument vector; a Git base is resolved to a commit
-before use. See ADR-004, ADR-005 and ADR-006 under `architecture/decisions/`.
+before use. See ADR-004 to ADR-007 under `architecture/decisions/`.

@@ -23,27 +23,6 @@
         "A feature area is added to or removed from the reports module",
         "Report behavior starts depending on the browser or a network service"
       ]
-    },
-    {
-      "id": "STUDIO-CHG001-REPORTS-TASK-EVIDENCE",
-      "rule": "CHG001",
-      "ruleDigest": "sha256:c4daa8abb019bc2366db3d22b50be18a75144f7f32a985d4c0c7d2713b3d9084",
-      "scope": "src/Modules/Reports",
-      "subjectFingerprint": "13ca417552f5dc4a8c8216c805c065a5d225dd2f014bb240dec7610273b221fa",
-      "decision": "The reports module gains the TaskEvidence feature area relative to P4 (707ea77), under the existing studio boundary decision.",
-      "authorityId": "kit-maintainers",
-      "reviewedBy": [
-        "@valdtechsecurity"
-      ],
-      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/16#issuecomment-7791223306",
-      "authorizedBy": [
-        "architecture/decisions/ADR-001-studio-boundary.md"
-      ],
-      "reviewedAtRevision": "b4b874eb20f544239f2af1ad8590f41a1b822867",
-      "reviewWhen": [
-        "The comparison base is no longer P4 (707ea77)",
-        "The reports module policy changes again"
-      ]
     }
   ]
 }

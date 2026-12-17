@@ -190,3 +190,8 @@ body {
 .studio-tests { margin: 6px 0 0; padding-left: 20px; }
 .studio-tag-tests-passed { background: var(--dnet-sys-success-container, #dcfce7); color: var(--dnet-sys-on-success-container, #14532d); }
 .studio-tag-tests-failed, .studio-tag-tests-error, .studio-tag-tests-stale { background: var(--dnet-sys-error-container, #fdecea); color: var(--dnet-sys-on-error-container, #7f1d1d); }
+
+.studio-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.studio-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--dnet-sys-surface-variant); border: 1px solid var(--dnet-sys-outline, #d4d4d8); }
+.studio-chip-remove { padding: 0 4px; border: 0; background: none; color: var(--dnet-sys-on-surface-muted); font: inherit; font-size: 1rem; cursor: pointer; }
+.studio-chip-remove:focus-visible { outline: 2px solid var(--dnet-sys-primary); outline-offset: 2px; }

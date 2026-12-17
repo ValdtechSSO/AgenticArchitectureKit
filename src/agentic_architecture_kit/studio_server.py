@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from . import __version__
+from . import __version__, studio_edits
 from .resources import read_json as read_bundled_json
 
 API_VERSION = 1
@@ -131,8 +131,10 @@ class ValidationRun:
 class StudioSession:
     """One repository, one secret, at most one active validation, and the last completed results."""
 
-    def __init__(self, root: Path, assets: Path, timeout: float = DEFAULT_TIMEOUT_SECONDS) -> None:
+    def __init__(self, root: Path, assets: Path, timeout: float = DEFAULT_TIMEOUT_SECONDS, allow_edits: bool = False) -> None:
         self.root = root.resolve()
+        self.allow_edits = allow_edits
+        self._candidates: "OrderedDict[str, dict[str, Any]]" = OrderedDict()
         self.assets = assets.resolve()
         self.timeout = timeout
         self.secret = secrets.token_urlsafe(32)
@@ -168,6 +170,8 @@ class StudioSession:
         return {
             "project": project,
             "configured": policy.is_file(),
+            "editsEnabled": self.allow_edits,
+            "policyAuthorities": self._authorities() if self.allow_edits else [],
             "inputs": {
                 "repositoryRevision": (revision + "+dirty" if status else revision) if revision else None,
                 "policyDigest": policy_digest,
@@ -179,7 +183,7 @@ class StudioSession:
             "operations": [
                 "GET /session", "POST /validations", "GET /validations/{id}", "DELETE /validations/{id}", "GET /rules/{rule}",
                 "GET /architecture", "POST /impact", "GET /tasks", "GET /tasks/{id}",
-            ],
+            ] + (["POST /edits/feature-areas", "POST /edits/{id}/apply"] if self.allow_edits else []),
             "observation": observation,
             "activeValidation": active,
         }
@@ -325,6 +329,74 @@ class StudioSession:
         if not allowed:
             raise StudioError(HTTPStatus.BAD_REQUEST, "path-not-in-view", "Ask for the impact of a path shown in the current architecture view.")
         return self._run_cli(["context", "--root", str(self.root), "impact", "--", path], "impact")
+
+    # -------------------------------------------------------------- edits (ADR-007)
+
+    def _authorities(self) -> list[str]:
+        path = self.root / ".agentic/policies/architecture/authorities.json"
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        principals: list[str] = []
+        for authority in document.get("authorities", []) if isinstance(document, dict) else []:
+            for principal in authority.get("principals", []) if isinstance(authority, dict) else []:
+                if isinstance(principal, str) and principal not in principals:
+                    principals.append(principal)
+        return principals
+
+    def _require_edits(self) -> None:
+        if not self.allow_edits:
+            raise StudioError(HTTPStatus.NOT_FOUND, "edits-disabled", "Editing is off. Start `aak studio --allow-edits` to enable it for a session.")
+
+    def prepare_feature_areas(self, module_id: str, areas: Any, base_ref: str | None) -> dict[str, Any]:
+        self._require_edits()
+        try:
+            names = studio_edits.validate_areas(areas)
+            base = self._resolve_base(base_ref) if base_ref else _git(self.root, "rev-parse", "HEAD")
+            prepared = studio_edits.prepare(self.root, module_id, names, base, studio_edits.cli_runner(self.timeout))
+        except studio_edits.EditError as error:
+            raise StudioError(HTTPStatus.BAD_REQUEST, error.code, error.message) from None
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            raise StudioError(HTTPStatus.UNPROCESSABLE_ENTITY, "prepare-failed", f"The candidate could not be prepared: {error}") from None
+        candidate_id = "edit-" + secrets.token_hex(8)
+        with self._lock:
+            self._candidates[candidate_id] = prepared
+            while len(self._candidates) > 4:
+                self._candidates.popitem(last=False)
+        return {"id": candidate_id, **{key: value for key, value in prepared.items() if not key.startswith("_")}}
+
+    def apply(self, candidate_id: str, confirmed: Any, original_digest: Any) -> dict[str, Any]:
+        self._require_edits()
+        with self._lock:
+            prepared = self._candidates.get(candidate_id)
+        if prepared is None:
+            raise StudioError(HTTPStatus.NOT_FOUND, "unknown-candidate", "No prepared change with this id exists in this session.")
+        if confirmed is not True:
+            raise StudioError(HTTPStatus.BAD_REQUEST, "confirmation-required", "Confirm the change explicitly before it is written.")
+        if not prepared["valid"]:
+            raise StudioError(HTTPStatus.CONFLICT, "candidate-rejected", "This change was rejected and cannot be written: " + (prepared["rejection"] or ""))
+        if original_digest != prepared["originalDigest"]:
+            raise StudioError(HTTPStatus.BAD_REQUEST, "digest-mismatch", "The confirmation does not match the prepared change.")
+        path = self.root / studio_edits.POLICY
+        with self._lock:
+            current = path.read_bytes()
+            if studio_edits.digest(current) != prepared["originalDigest"]:
+                self._candidates.pop(candidate_id, None)
+                raise StudioError(HTTPStatus.CONFLICT, "concurrent-edit", "The policy changed after this change was prepared. Prepare it again from the current policy.")
+            try:
+                studio_edits.write_verified(path, current, prepared["_candidate"].encode("utf-8"))
+            except studio_edits.EditError as error:
+                raise StudioError(HTTPStatus.INTERNAL_SERVER_ERROR, error.code, error.message) from None
+            self._candidates.pop(candidate_id, None)
+        code, report, error = studio_edits._validate(self.root, prepared["base"], studio_edits.cli_runner(self.timeout))
+        return {
+            "written": True,
+            "policy": studio_edits.POLICY,
+            "writtenDigest": prepared["candidateDigest"],
+            "revalidation": {"exitCode": code, "summary": report.get("summary") if report else None, "error": error or None},
+            "committed": False,
+        }
 
     def tasks(self) -> Any:
         listing = self._run_cli(["checkpoint", "list", "--root", str(self.root)], "task list")
@@ -509,6 +581,21 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             if not _TASK_ID.fullmatch(parts[1]):
                 raise StudioError(HTTPStatus.NOT_FOUND, "unknown-task", "No task with this id has checkpoints in this repository.")
             self._data(HTTPStatus.OK, session.task(parts[1]))
+        elif parts == ["edits", "feature-areas"] and method == "POST":
+            session._require_edits()
+            body = self._body()
+            module = body.get("module")
+            base_ref = body.get("baseRef")
+            if not isinstance(module, str) or not module or set(body) - {"module", "featureAreas", "baseRef"} \
+                    or (base_ref is not None and not isinstance(base_ref, str)):
+                raise StudioError(HTTPStatus.BAD_REQUEST, "invalid-request", "Send `module`, `featureAreas` and an optional `baseRef`.")
+            self._data(HTTPStatus.OK, session.prepare_feature_areas(module, body.get("featureAreas"), (base_ref or "").strip() or None))
+        elif len(parts) == 3 and parts[0] == "edits" and parts[2] == "apply" and method == "POST":
+            session._require_edits()
+            body = self._body()
+            if set(body) - {"confirm", "originalDigest"}:
+                raise StudioError(HTTPStatus.BAD_REQUEST, "invalid-request", "Send only `confirm` and `originalDigest`.")
+            self._data(HTTPStatus.OK, session.apply(parts[1], body.get("confirm"), body.get("originalDigest")))
         elif parts == ["architecture"] and method == "GET":
             self._data(HTTPStatus.OK, session.architecture())
         elif parts == ["impact"] and method == "POST":

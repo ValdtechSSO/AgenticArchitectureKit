@@ -39,6 +39,7 @@ detenerlo.
 | `--temporary` | Deja que el sistema elija un puerto libre. Lo que la página guarde en el navegador no se conserva. |
 | `--assets DIR` | Sirve recursos publicados desde un directorio en lugar del paquete instalado (también `AAK_STUDIO_ASSETS`). |
 | `--timeout S` | Detiene una validación que dure más de S segundos (300 por defecto). |
+| `--allow-edits` | Permite que esta sesión cambie las áreas de feature de un módulo en la política (ver **Política**). Sin él, no se puede escribir nada. |
 
 ## Qué puedes hacer
 
@@ -64,6 +65,14 @@ detenerlo.
   y cada checkpoint en una línea temporal con sus pruebas y su siguiente
   objetivo. Leer una tarea nunca escribe un recibo de reanudación, y AAK Studio
   nunca afirma que un agente esté trabajando ahora.
+- **Política** (solo conectado): las áreas de feature de un módulo. Con
+  `--allow-edits` puedes añadir o quitar áreas y pulsar **Vista previa**: el
+  cambio se valida en una copia temporal del repositorio y ves el diff, los
+  hallazgos que cambian y las decisiones que requiere. Un cambio con una
+  configuración no válida o con un fallo nuevo se rechaza. Tras tu confirmación,
+  el archivo de política se escribe de forma atómica; si cambió mientras tanto,
+  la escritura se rechaza, y si falla se restaura el original. No se prepara ni
+  se hace commit de nada: revisa el cambio y registra sus decisiones en un PR.
 - Las etiquetas están en español e inglés. Los identificadores de regla, los
   ámbitos, los mensajes y la evidencia nunca se traducen.
 
@@ -99,6 +108,7 @@ Arquitectura explica que no está disponible.
 
 `aak studio` solo responde en `127.0.0.1`, comprueba el Host y el Origin de cada
 petición, exige el secreto de sesión en su API, no permite acceso desde otros
-orígenes y solo sirve los recursos instalados. Cada validación ejecuta el CLI
+orígenes y solo sirve los recursos instalados. No escribe nada salvo que se
+inicie con `--allow-edits`, y aun así nunca prepara, hace commit ni push. Cada validación ejecuta el CLI
 como subproceso con argumentos fijos; una base Git se resuelve a un commit antes
-de usarse. Consulta ADR-004, ADR-005 y ADR-006 en `architecture/decisions/`.
+de usarse. Consulta ADR-004 a ADR-007 en `architecture/decisions/`.
