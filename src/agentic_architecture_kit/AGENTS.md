@@ -30,5 +30,7 @@ thin dogfooding host; installed users invoke the `aak` console entrypoint.
 - A waiver produces `WAIVED`, never `PASS`.
 - Semantic acceptance is bound to the finding fingerprint and produces `REVIEWED`.
 - Execution checkpoints are runtime evidence and never architecture authority.
+- `governance.py` builds review templates and waiver drafts; a draft is never an
+  approval and a waiver draft cites a decision that does not resolve.
 - The `aak studio` bridge never evaluates a rule, never passes a browser value to
   the CLI verbatim, and serves only the published assets on loopback.

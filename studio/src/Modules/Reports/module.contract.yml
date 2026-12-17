@@ -3,8 +3,9 @@ name: Reports
 purpose: >
   Read AAK validation reports without changing them, select their findings for
   a person to inspect, compare two reports without inventing matches, map the
-  engine's declared and observed architecture without judging it, and show the
-  recorded checkpoint evidence of long-running tasks.
+  engine's declared and observed architecture without judging it, show the
+  recorded checkpoint evidence of long-running tasks, and show how the engine
+  applies review and waiver records.
 intent:
   aliases:
     - report browsing
@@ -13,6 +14,7 @@ intent:
     - report comparison
     - architecture map
     - task evidence
+    - governance records
 ownership:
   domain: report browsing
   authoritative_data: []
@@ -23,6 +25,7 @@ risk:
     - A wrong pairing would report a change that did not happen
     - Linking a finding to the wrong dependency would misplace a violation
     - Softening a failed test or a broken chain would hide that a task cannot be trusted
+    - Presenting a draft as approval would let a deviation pass without its authority
 invariants:
   - domain/contexts/report-browsing.md#invariants
 architecture_decisions:

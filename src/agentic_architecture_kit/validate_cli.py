@@ -15,6 +15,7 @@ from typing import Any
 from . import __version__
 from .contracts import ContractError, load_json, load_yaml_subset, validate_schema
 from .engine import EVALUATORS, evaluate
+from .governance import review_template
 from .model import STATUSES, ValidationContext
 from .norms import compute_rule_digest
 from .resources import read_json as read_bundled_json, schema as bundled_schema
@@ -423,36 +424,7 @@ def run(arguments: list[str] | None = None) -> int:
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(serialized, encoding="utf-8")
         if args.write_review_template:
-            pending = []
-            authority_mode = authority_document["enforcement"].get("mode", "team")
-            if authority_mode == "solo-maintainer" and len(authority_document["authorities"]) == 1:
-                template_authority = authority_document["authorities"][0]
-                authority_id = template_authority["id"]
-                reviewers = template_authority["principals"]
-                approval_evidence = "github-maintainer-attestation:https://github.com/OWNER/REPOSITORY/issues/NUMBER#issuecomment-ID"
-            else:
-                authority_id = "replace-with-authority-id"
-                reviewers = ["@replace-with-approved-principal"]
-                approval_evidence = "github-pr-review:replace-with-review-url-or-id"
-            reviewable = [
-                item for item in findings
-                if item.status == "REVIEW_REQUIRED" and item.review_fingerprint
-            ]
-            for index, finding in enumerate(reviewable):
-                pending.append({
-                    "id": f"REVIEW-{index + 1:03d}",
-                    "rule": finding.rule,
-                    "scope": finding.scope,
-                    "subjectFingerprint": finding.review_fingerprint,
-                    "ruleDigest": finding.rule_digest,
-                    "decision": "Replace with the accepted semantic judgment.",
-                    "authorityId": authority_id,
-                    "reviewedBy": reviewers,
-                    "approvalEvidence": approval_evidence,
-                    "authorizedBy": ["architecture/decisions/ADR-XXX.md"],
-                    "reviewedAtRevision": revision,
-                    "reviewWhen": ["The reviewed subject or its evidence changes."],
-                })
+            pending = review_template(report["results"], authority_document, revision)
             review_output = _path(root, args.write_review_template)
             review_output.parent.mkdir(parents=True, exist_ok=True)
             review_output.write_text(json.dumps({"version": 1, "reviews": pending}, indent=2) + "\n", encoding="utf-8")

@@ -22,6 +22,11 @@ a person find and inspect its findings. It never decides whether a rule passes.
 - **Task timeline**: the checkpoints of one long-running task, as
   `aak checkpoint history` prints them, with the task's verification against
   the original plan its chain records.
+- **Governance record**: a semantic review or waiver declared in the
+  repository, shown with the state the engine gave it in a fresh validation:
+  applied, stale, needing justification, invalid, or applying to nothing.
+- **Draft**: a review template or waiver record prepared for the authority to
+  complete. A draft is never an approval.
 
 ## Invariants
 
@@ -67,3 +72,10 @@ A task timeline shows only recorded checkpoint evidence. A missing or changed
 plan, changes without a resume, tests that did not pass, invariants not known to
 hold and open risks are always shown. Reading a task never writes a resume
 receipt, and nothing claims that an agent is working now.
+
+### Drafts never approve
+
+Review and waiver states come only from the engine: a stale review keeps its
+subject pending and a waived finding stays `WAIVED`. AAK Studio prepares drafts
+to copy and never writes, approves or merges a review or waiver; a waiver draft
+cites a decision that does not exist until the authority replaces it.
