@@ -291,7 +291,7 @@ class StudioBridgeTests(unittest.TestCase):
         with contextlib.redirect_stderr(errors):
             code = studio_cli.run(["--root", str(REPOSITORY_ROOT), "--assets", str(self.base / "nothing")])
         self.assertEqual(2, code)
-        self.assertIn("dotnet publish", errors.getvalue())
+        self.assertIn("index.html is missing", errors.getvalue())
 
 
 if __name__ == "__main__":

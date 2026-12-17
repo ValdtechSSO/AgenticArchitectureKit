@@ -233,6 +233,15 @@ Solo se crean los elementos aplicables. No se añaden carpetas vacías,
 abstracciones especulativas, módulos técnicos ni assemblies sin un límite actual
 verificable.
 
+La interfaz opcional en el navegador, AAK Studio, se instala con el extra `ui`
+en la misma versión y se inicia con `aak studio`; una instalación normal sigue
+siendo solo CLI. Consulta [`studio.md`](studio.md):
+
+```bash
+pip install "agentic-architecture-kit[ui]==0.5.0"
+aak studio
+```
+
 Para entornos desconectados, `aak export-offline --output <directorio>` genera
 una copia explícita y versionada con el mismo código, guías, schemas, reglas y
 plantillas, además de un manifiesto SHA-256. Es una excepción operativa, no el

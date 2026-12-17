@@ -50,6 +50,8 @@ created and evolved by coding agents.
 - Architecture check: `aak validate --fail-on-review`
 - AAK Studio architecture check: `aak validate --root studio --fail-on-review`
 - AAK Studio bridge: `aak studio --assets studio/artifacts/browser` (ADR-005)
+- AAK Studio distributions (ADR-006): `python3 studio/packaging/stage_assets.py studio/artifacts/browser`,
+  then `python3 studio/packaging/verify_install.py DIST` on built wheels. User guide: `docs/studio.md`.
 - Context index: `aak context index`
 - Long-task state: `aak checkpoint status --task-id TASK --plan PLAN.md`
 - CLI help: `aak --help`

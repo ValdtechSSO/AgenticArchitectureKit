@@ -225,6 +225,15 @@ Only applicable artifacts are created. Empty directories, speculative
 abstractions, technical modules, and assemblies without a current enforceable
 boundary are prohibited.
 
+The optional browser interface, AAK Studio, installs with the `ui` extra at the
+same version and starts with `aak studio`; a plain installation stays CLI-only.
+See [`docs/studio.md`](docs/studio.md):
+
+```bash
+pip install "agentic-architecture-kit[ui]==0.5.0"
+aak studio
+```
+
 For disconnected environments, `aak export-offline --output <directory>`
 creates an explicit versioned snapshot containing the same code, guides,
 schemas, rules, and templates with a SHA-256 manifest. That export is an

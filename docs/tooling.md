@@ -172,6 +172,10 @@ aak context impact src/Modules/Orders
 aak context architecture
 ```
 
+`aak studio` serves the optional AAK Studio browser interface for one repository
+on a loopback address; install it with `agentic-architecture-kit[ui]` and read
+[`studio.md`](studio.md).
+
 The generated index is revision tagged. `architecture` prints declared and
 observed architecture with each edge's provenance and owners, plus the same
 policy and observation digests `aak validate` reports, without writing files;

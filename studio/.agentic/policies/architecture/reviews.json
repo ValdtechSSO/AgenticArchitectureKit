@@ -23,27 +23,6 @@
         "A feature area is added to or removed from the reports module",
         "Report behavior starts depending on the browser or a network service"
       ]
-    },
-    {
-      "id": "STUDIO-CHG001-REPORTS-ARCHITECTURE-MAP",
-      "rule": "CHG001",
-      "ruleDigest": "sha256:c4daa8abb019bc2366db3d22b50be18a75144f7f32a985d4c0c7d2713b3d9084",
-      "scope": "src/Modules/Reports",
-      "subjectFingerprint": "98b951147f5740e64abffe6a90866383cbacb25c97d6a2deabefe3abb2946593",
-      "decision": "The reports module gains the ArchitectureMap feature area relative to P2 (d29a15f), under the existing studio boundary decision.",
-      "authorityId": "kit-maintainers",
-      "reviewedBy": [
-        "@valdtechsecurity"
-      ],
-      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/14#issuecomment-7789913094",
-      "authorizedBy": [
-        "architecture/decisions/ADR-001-studio-boundary.md"
-      ],
-      "reviewedAtRevision": "b1412abd916ccf0d24808979e5a69bc0df760641",
-      "reviewWhen": [
-        "The comparison base is no longer P2 (d29a15f)",
-        "The reports module policy changes again"
-      ]
     }
   ]
 }

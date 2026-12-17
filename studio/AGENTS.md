@@ -19,6 +19,8 @@ WebAssembly with DnetNetWasmUI. It is a separate AAK validation scope with the
 - Publish: `dotnet publish src/Hosts/Browser -c Release -o artifacts/browser`
 - Browser tests (after publishing): `dotnet test tests/AakStudio.Browser.Tests`
 - Connected mode: `python3 ../tools/aak.py studio --assets artifacts/browser --root ..`
+- Package the assets (ADR-006): `python3 packaging/stage_assets.py artifacts/browser`;
+  `packaging/` is a packaging unit that neither validation scope observes.
 
 ## Critical rules
 
