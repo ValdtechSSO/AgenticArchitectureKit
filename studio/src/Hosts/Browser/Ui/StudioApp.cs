@@ -38,6 +38,7 @@ internal sealed class StudioApp : Component
                 new("tasks", labels.T("Tareas", "Tasks")),
                 new("policy", labels.T("Política", "Policy")),
                 new("governance", labels.T("Gobierno", "Governance")),
+                new("setup", labels.T("Configuración", "Setup")),
             }),
             Attributes = [Id("studio-views")],
         };
@@ -60,6 +61,7 @@ internal sealed class StudioApp : Component
             Section(Id("view-tasks"), Attr("hidden", () => view.Value == "tasks" ? null : ""), new TasksView().Render()),
             Section(Id("view-policy"), Attr("hidden", () => view.Value == "policy" ? null : ""), new PolicyView().Render()),
             Section(Id("view-governance"), Attr("hidden", () => view.Value == "governance" ? null : ""), new GovernanceView().Render()),
+            Section(Id("view-setup"), Attr("hidden", () => view.Value == "setup" ? null : ""), new SetupView().Render()),
             new DnetOverlay { BaseZindex = 1100 });
     }
 }

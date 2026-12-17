@@ -195,3 +195,11 @@ body {
 .studio-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--dnet-sys-surface-variant); border: 1px solid var(--dnet-sys-outline, #d4d4d8); }
 .studio-chip-remove { padding: 0 4px; border: 0; background: none; color: var(--dnet-sys-on-surface-muted); font: inherit; font-size: 1rem; cursor: pointer; }
 .studio-chip-remove:focus-visible { outline: 2px solid var(--dnet-sys-primary); outline-offset: 2px; }
+
+.studio-stepper { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.studio-step { padding: 6px 12px; border-radius: 999px; background: var(--dnet-sys-surface-variant); color: var(--dnet-sys-on-surface-muted); font-size: 0.875rem; }
+.studio-step-current { background: var(--dnet-sys-primary); color: var(--dnet-sys-on-primary, #fff); font-weight: 600; }
+.studio-step-done { color: var(--dnet-sys-on-surface-emphasis); }
+.studio-files { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.studio-files details { padding: 8px 12px; border-radius: var(--dnet-sys-radius-sm, 6px); background: var(--dnet-sys-surface); }
+.studio-files summary { cursor: pointer; }

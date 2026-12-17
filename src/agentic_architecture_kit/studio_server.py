@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from . import __version__, governance, studio_edits
+from . import __version__, governance, studio_edits, studio_setup
 from .resources import read_json as read_bundled_json
 
 API_VERSION = 1
@@ -172,6 +172,8 @@ class StudioSession:
             "project": project,
             "configured": policy.is_file(),
             "editsEnabled": self.allow_edits,
+            "setupRecommendation": "adopt" if (self.root / ".git").exists() else "init",
+            "incompleteSetup": studio_setup.incomplete(self.root),
             "policyAuthorities": self._authorities() if self.allow_edits else [],
             "inputs": {
                 "repositoryRevision": (revision + "+dirty" if status else revision) if revision else None,
@@ -184,8 +186,8 @@ class StudioSession:
             "operations": [
                 "GET /session", "POST /validations", "GET /validations/{id}", "DELETE /validations/{id}", "GET /rules/{rule}",
                 "GET /architecture", "POST /impact", "GET /tasks", "GET /tasks/{id}",
-                "GET /governance", "POST /governance/review-template", "POST /governance/waiver-draft",
-            ] + (["POST /edits/feature-areas", "POST /edits/{id}/apply"] if self.allow_edits else []),
+                "GET /governance", "POST /governance/review-template", "POST /governance/waiver-draft", "POST /setup/preview",
+            ] + (["POST /edits/feature-areas", "POST /edits/{id}/apply", "POST /setup/{id}/apply"] if self.allow_edits else []),
             "observation": observation,
             "activeValidation": active,
         }
@@ -372,7 +374,7 @@ class StudioSession:
         self._require_edits()
         with self._lock:
             prepared = self._candidates.get(candidate_id)
-        if prepared is None:
+        if prepared is None or not candidate_id.startswith("edit-"):
             raise StudioError(HTTPStatus.NOT_FOUND, "unknown-candidate", "No prepared change with this id exists in this session.")
         if confirmed is not True:
             raise StudioError(HTTPStatus.BAD_REQUEST, "confirmation-required", "Confirm the change explicitly before it is written.")
@@ -399,6 +401,42 @@ class StudioSession:
             "revalidation": {"exitCode": code, "summary": report.get("summary") if report else None, "error": error or None},
             "committed": False,
         }
+
+    # ------------------------------------------------------------ setup (P8)
+
+    def setup_preview(self, body: dict[str, Any]) -> dict[str, Any]:
+        try:
+            values = studio_setup.options(body)
+            prepared = studio_setup.preview(self.root, values, studio_edits.cli_runner(self.timeout))
+        except studio_edits.EditError as error:
+            raise StudioError(HTTPStatus.BAD_REQUEST, error.code, error.message) from None
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            raise StudioError(HTTPStatus.UNPROCESSABLE_ENTITY, "preview-failed", f"The setup could not be previewed: {error}") from None
+        setup_id = "setup-" + secrets.token_hex(8)
+        with self._lock:
+            self._candidates[setup_id] = prepared
+            while len(self._candidates) > 4:
+                self._candidates.popitem(last=False)
+        return {"id": setup_id, "editsEnabled": self.allow_edits, **prepared}
+
+    def setup_apply(self, setup_id: str, confirmed: Any) -> dict[str, Any]:
+        self._require_edits()
+        with self._lock:
+            prepared = self._candidates.get(setup_id)
+        if prepared is None or not setup_id.startswith("setup-"):
+            raise StudioError(HTTPStatus.NOT_FOUND, "unknown-candidate", "No prepared setup with this id exists in this session.")
+        if confirmed is not True:
+            raise StudioError(HTTPStatus.BAD_REQUEST, "confirmation-required", "Confirm the files explicitly before they are created.")
+        if not prepared["valid"]:
+            raise StudioError(HTTPStatus.CONFLICT, "candidate-rejected", "This setup preview failed and cannot be applied.")
+        with self._lock:
+            try:
+                result = studio_setup.apply(self.root, prepared["files"])
+            except studio_edits.EditError as error:
+                raise StudioError(HTTPStatus.INTERNAL_SERVER_ERROR, error.code, error.message) from None
+            self._candidates.pop(setup_id, None)
+        code, report, error = studio_edits._validate(self.root, None, studio_edits.cli_runner(self.timeout))
+        return {**result, "validation": {"exitCode": code, "summary": report.get("summary") if report else None, "error": error or None}, "committed": False}
 
     # -------------------------------------------------------- governance (P7)
 
@@ -644,6 +682,14 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._data(HTTPStatus.OK, session.cancel(parts[1]).describe())
         elif len(parts) == 2 and parts[0] == "rules" and method == "GET":
             self._data(HTTPStatus.OK, session.explain(parts[1]))
+        elif parts == ["setup", "preview"] and method == "POST":
+            self._data(HTTPStatus.OK, session.setup_preview(self._body()))
+        elif len(parts) == 3 and parts[0] == "setup" and parts[2] == "apply" and method == "POST":
+            session._require_edits()
+            body = self._body()
+            if set(body) - {"confirm"}:
+                raise StudioError(HTTPStatus.BAD_REQUEST, "invalid-request", "Send only `confirm`.")
+            self._data(HTTPStatus.OK, session.setup_apply(parts[1], body.get("confirm")))
         elif parts == ["governance"] and method == "GET":
             self._data(HTTPStatus.OK, session.governance())
         elif parts == ["governance", "review-template"] and method == "POST":

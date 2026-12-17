@@ -39,7 +39,7 @@ detenerlo.
 | `--temporary` | Deja que el sistema elija un puerto libre. Lo que la página guarde en el navegador no se conserva. |
 | `--assets DIR` | Sirve recursos publicados desde un directorio en lugar del paquete instalado (también `AAK_STUDIO_ASSETS`). |
 | `--timeout S` | Detiene una validación que dure más de S segundos (300 por defecto). |
-| `--allow-edits` | Permite que esta sesión cambie las áreas de feature de un módulo en la política (ver **Política**). Sin él, no se puede escribir nada. |
+| `--allow-edits` | Permite que esta sesión cambie las áreas de feature de un módulo en la política (ver **Política**) y cree los archivos de configuración (ver **Configuración**). Sin él, no se puede escribir nada. |
 
 ## Qué puedes hacer
 
@@ -81,6 +81,16 @@ detenerlo.
   hallazgo que falla, y cópialo. AAK Studio nunca escribe, aprueba ni fusiona una
   revisión o excepción: la autoridad completa el borrador y lo registra mediante
   un PR revisado.
+- **Configuración** (solo conectado): un asistente para adoptar AAK en el
+  repositorio en que se inició `aak studio`, o para inicializar un proyecto
+  nuevo allí. Responde las preguntas de gobierno (CODEOWNER, autoridad, rama
+  protegida, adaptador, CI de GitHub) y pulsa **Vista previa**: `aak adopt` o
+  `aak init` se ejecuta en una copia aislada de preparación y ves cada archivo
+  que crearía con su contenido, los archivos existentes que conserva, las
+  acciones pendientes y una validación del resultado. Con `--allow-edits` puedes
+  crear después los archivos: solo se crean los que no existen, nunca se
+  sobrescribe trabajo existente, si falla una creación se elimina todo lo creado
+  en esa operación y no se hace commit de nada.
 - Las etiquetas están en español e inglés. Los identificadores de regla, los
   ámbitos, los mensajes y la evidencia nunca se traducen.
 
@@ -119,4 +129,4 @@ petición, exige el secreto de sesión en su API, no permite acceso desde otros
 orígenes y solo sirve los recursos instalados. No escribe nada salvo que se
 inicie con `--allow-edits`, y aun así nunca prepara, hace commit ni push. Cada validación ejecuta el CLI
 como subproceso con argumentos fijos; una base Git se resuelve a un commit antes
-de usarse. Consulta ADR-004 a ADR-007 en `architecture/decisions/`.
+de usarse. Consulta ADR-004 a ADR-008 en `architecture/decisions/`.
