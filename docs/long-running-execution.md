@@ -114,7 +114,15 @@ Inspect current state or enforce it as a gate:
 ```bash
 aak checkpoint status --task-id TASK-123 --plan plans/original-plan.md
 aak checkpoint verify --task-id TASK-123 --plan plans/original-plan.md
+aak checkpoint list
+aak checkpoint history --task-id TASK-123
 ```
+
+`list` shows every task with checkpoints and the original plan its chain
+records; a chain that fails validation is listed with its error. `history`
+prints the whole chain as a timeline. Like `status` and `verify`, both only
+read: they never write a resume receipt, so inspecting a task cannot stand in
+for resuming it.
 
 `verify` reports:
 

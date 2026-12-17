@@ -107,6 +107,8 @@ aak template AGENTS.md
 aak explain DEP001
 aak checkpoint status --task-id TASK-123 --plan docs/plan-original.md
 aak checkpoint verify --task-id TASK-123 --plan docs/plan-original.md
+aak checkpoint list
+aak checkpoint history --task-id TASK-123
 aak context index
 aak context locate "order lifecycle"
 aak context references CreateOrder

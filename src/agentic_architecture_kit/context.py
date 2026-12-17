@@ -240,8 +240,8 @@ def architecture_view(
         "adapter": policy["adapter"],
         "declared": {
             "modules": [
-                {"id": item["id"], "root": item["root"], "featureAreas": item.get("featureAreas", []),
-                 "namespacePatterns": item.get("namespacePatterns", [])}
+                {"id": item["id"], "root": item["root"], "featureRoot": item.get("featureRoot"),
+                 "featureAreas": item.get("featureAreas", []), "namespacePatterns": item.get("namespacePatterns", [])}
                 for item in policy["modules"]
             ],
             "hosts": [
