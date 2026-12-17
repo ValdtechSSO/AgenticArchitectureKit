@@ -53,6 +53,12 @@ Ctrl+C to stop.
   and the direct consumers of a path. A finding is linked to a dependency only
   when the open report comes from exactly the same inputs; a changed repository
   marks the view stale until you refresh it.
+- **Tasks** (connected only): long-running tasks recorded with `aak checkpoint`.
+  Pick a task to see its status against the original plan its chain records,
+  what needs attention (a missing or changed plan, changes without a resume,
+  tests that did not pass, invariants at risk, open risks), and every checkpoint
+  on a timeline with its tests and next objective. Reading a task never writes a
+  resume receipt, and AAK Studio never claims that an agent is working now.
 - Labels are available in English and Spanish. Rule identifiers, scopes,
   messages and evidence are never translated.
 

@@ -165,3 +165,28 @@ body {
 .studio-finding-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .studio-tag { padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: var(--dnet-sys-surface-variant); }
 .studio-tag-fail { background: var(--dnet-sys-error-container, #fdecea); color: var(--dnet-sys-on-error-container, #7f1d1d); }
+
+.studio-task-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.studio-task {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--dnet-sys-outline, #d4d4d8);
+  border-radius: var(--dnet-sys-radius-md, 8px);
+  background: var(--dnet-sys-surface);
+  color: var(--dnet-sys-on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.studio-task[aria-pressed="true"] { border-color: var(--dnet-sys-primary); box-shadow: inset 0 0 0 1px var(--dnet-sys-primary); }
+.studio-task:focus-visible { outline: 2px solid var(--dnet-sys-primary); outline-offset: 2px; }
+.studio-attention { padding: 12px 16px; border-radius: var(--dnet-sys-radius-md, 8px); background: var(--dnet-sys-warning-container, #fef3c7); color: var(--dnet-sys-on-warning-container, #78350f); }
+.studio-attention ul, .studio-findings { margin: 4px 0 0; padding-left: 20px; }
+.studio-timeline { display: grid; gap: 12px; margin: 0; padding: 0 0 0 20px; border-left: 2px solid var(--dnet-sys-outline, #d4d4d8); list-style: none; }
+.studio-timeline-entry { position: relative; padding: 12px 16px; border-radius: var(--dnet-sys-radius-md, 8px); background: var(--dnet-sys-surface); }
+.studio-timeline-entry::before { content: ""; position: absolute; left: -27px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--dnet-sys-primary); }
+.studio-timeline-entry p { margin: 6px 0 0; }
+.studio-timeline-resume { color: var(--dnet-sys-on-surface-muted); font-style: italic; }
+.studio-tests { margin: 6px 0 0; padding-left: 20px; }
+.studio-tag-tests-passed { background: var(--dnet-sys-success-container, #dcfce7); color: var(--dnet-sys-on-success-container, #14532d); }
+.studio-tag-tests-failed, .studio-tag-tests-error, .studio-tag-tests-stale { background: var(--dnet-sys-error-container, #fdecea); color: var(--dnet-sys-on-error-container, #7f1d1d); }

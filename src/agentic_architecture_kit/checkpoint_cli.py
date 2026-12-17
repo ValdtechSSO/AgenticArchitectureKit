@@ -7,9 +7,11 @@ from pathlib import Path
 from typing import Any
 
 from .checkpoints import (
+    checkpoint_history,
     checkpoint_status,
     create_checkpoint,
     create_resume_receipt,
+    list_tasks,
     record_test_execution,
     verify_checkpoint,
 )
@@ -46,6 +48,13 @@ def _parser() -> argparse.ArgumentParser:
     status.add_argument("--root", default=".")
     status.add_argument("--task-id", required=True)
     status.add_argument("--plan", required=True)
+
+    listing = commands.add_parser("list", help="List tasks with checkpoints and their original plans, without writing.")
+    listing.add_argument("--root", default=".")
+
+    history = commands.add_parser("history", help="Print a task's whole checkpoint chain as a timeline, without writing.")
+    history.add_argument("--root", default=".")
+    history.add_argument("--task-id", required=True)
 
     verify = commands.add_parser("verify", help="Fail closed on an invalid, stale, or unresumed checkpoint chain.")
     verify.add_argument("--root", default=".")
@@ -121,6 +130,14 @@ def run(arguments: list[str] | None = None) -> int:
 
         if args.command == "status":
             print(_json(checkpoint_status(root, args.task_id, args.plan)), end="")
+            return 0
+
+        if args.command == "list":
+            print(_json({"tasks": list_tasks(root)}), end="")
+            return 0
+
+        if args.command == "history":
+            print(_json(checkpoint_history(root, args.task_id)), end="")
             return 0
 
         if args.command == "verify":

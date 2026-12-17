@@ -109,6 +109,8 @@ aak explain DEP001
 aak explain CHG001 --base-ref origin/main --format json
 aak checkpoint status --task-id TASK-123 --plan docs/original-plan.md
 aak checkpoint verify --task-id TASK-123 --plan docs/original-plan.md
+aak checkpoint list
+aak checkpoint history --task-id TASK-123
 ```
 
 `FAIL` returns exit code 1. An unresolved `REVIEW_REQUIRED` also returns 1 with

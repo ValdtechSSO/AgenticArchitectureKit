@@ -116,7 +116,15 @@ Inspecciona el estado o aplícalo como gate:
 ```bash
 aak checkpoint status --task-id TASK-123 --plan plans/plan-original.md
 aak checkpoint verify --task-id TASK-123 --plan plans/plan-original.md
+aak checkpoint list
+aak checkpoint history --task-id TASK-123
 ```
+
+`list` muestra cada tarea con checkpoints y el plan original que registra su
+cadena; una cadena que no supera la validación aparece con su error. `history`
+imprime la cadena completa como línea temporal. Igual que `status` y `verify`,
+ambos solo leen: nunca escriben un recibo de reanudación, así que inspeccionar
+una tarea no sustituye a reanudarla.
 
 `verify` informa:
 

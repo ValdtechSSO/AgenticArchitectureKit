@@ -57,6 +57,13 @@ detenerlo.
   enlaza con una dependencia solo cuando el informe abierto procede exactamente
   de las mismas entradas; si el repositorio cambia, la vista queda
   desactualizada hasta que la actualices.
+- **Tareas** (solo conectado): tareas largas registradas con `aak checkpoint`.
+  Elige una tarea para ver su estado frente al plan original que registra su
+  cadena, lo que requiere atención (un plan ausente o cambiado, cambios sin
+  reanudación, pruebas que no pasaron, invariantes en riesgo, riesgos abiertos)
+  y cada checkpoint en una línea temporal con sus pruebas y su siguiente
+  objetivo. Leer una tarea nunca escribe un recibo de reanudación, y AAK Studio
+  nunca afirma que un agente esté trabajando ahora.
 - Las etiquetas están en español e inglés. Los identificadores de regla, los
   ámbitos, los mensajes y la evidencia nunca se traducen.
 

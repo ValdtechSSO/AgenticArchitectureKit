@@ -727,3 +727,80 @@ def verify_checkpoint(root: Path, task_id: str, plan_path: str) -> tuple[int, li
             findings.append({"rule": "CPK004", "status": "FAIL", "message": "Workspace drift occurred without a valid resume receipt."})
     exit_code = 1 if any(item["status"] in {"FAIL", "REVIEW_REQUIRED"} for item in findings) else 0
     return exit_code, findings, status
+
+
+def list_tasks(root: Path) -> list[dict[str, Any]]:
+    """Every task with a checkpoint directory, read without writing anything. A chain that fails validation is listed
+    with its error rather than hidden."""
+    root = root.resolve()
+    base = (root / CHECKPOINT_ROOT).resolve()
+    tasks: list[dict[str, Any]] = []
+    if not base.is_dir():
+        return tasks
+    for directory in sorted(path for path in base.iterdir() if path.is_dir()):
+        try:
+            validate_task_id(directory.name)
+        except ContractError:
+            continue
+        try:
+            _, checkpoints, receipts = load_checkpoint_chain(root, directory.name)
+        except (ContractError, OSError, ValueError) as error:
+            tasks.append({"taskId": directory.name, "valid": False, "error": str(error)})
+            continue
+        if not checkpoints:
+            continue
+        latest = checkpoints[-1]
+        tasks.append({
+            "taskId": directory.name,
+            "valid": True,
+            "checkpointCount": len(checkpoints),
+            "receiptCount": len(receipts),
+            "plan": latest["plan"],
+            "latestCreatedAt": latest["createdAt"],
+            "globalObjective": latest["state"]["globalObjective"],
+        })
+    return tasks
+
+
+def checkpoint_history(root: Path, task_id: str) -> dict[str, Any]:
+    """The whole checkpoint chain of one task as a timeline, read without writing a resume receipt."""
+    root = root.resolve()
+    _, checkpoints, receipts = load_checkpoint_chain(root, task_id)
+    entries = []
+    for checkpoint in checkpoints:
+        state = checkpoint["state"]
+        entries.append({
+            "sequence": checkpoint["sequence"],
+            "digest": checkpoint["checkpointDigest"],
+            "createdAt": checkpoint["createdAt"],
+            "repositoryRevision": checkpoint["workspace"]["repositoryRevision"],
+            "workspaceDirty": checkpoint["workspace"]["dirty"],
+            "testAssessment": {"status": checkpoint["testAssessment"]["status"], "reason": checkpoint["testAssessment"]["reason"]},
+            "tests": [
+                {
+                    "command": evidence["command"],
+                    "outcome": evidence["outcome"],
+                    "exitCode": evidence["exitCode"],
+                    "startedAt": evidence["startedAt"],
+                    "completedAt": evidence["completedAt"],
+                    "digest": evidence["evidenceDigest"],
+                }
+                for evidence in checkpoint["testEvidence"]
+            ],
+            "nextObjective": state["nextObjective"],
+            "invariants": [{"id": item["id"], "status": item["status"], "statement": item["statement"]} for item in state["activeInvariants"]],
+            "decisions": [{"id": item["id"], "status": item["status"], "decision": item["decision"]} for item in state["decisions"]],
+            "planDeviations": [{"id": item["id"], "description": item["description"]} for item in state["planDeviations"]],
+            "openRisks": [{"id": item["id"], "severity": item["severity"], "description": item["description"]} for item in state["openRisks"]],
+            "resolvedRisks": [{"riskId": item["riskId"], "resolution": item["resolution"]} for item in state["resolvedRisks"]],
+        })
+    return {
+        "taskId": task_id,
+        "globalObjective": checkpoints[-1]["state"]["globalObjective"] if checkpoints else None,
+        "plan": checkpoints[-1]["plan"] if checkpoints else None,
+        "checkpoints": entries,
+        "receipts": [
+            {"digest": item["receiptDigest"], "resumedAt": item["resumedAt"], "checkpointSequence": item["checkpointSequence"]}
+            for item in receipts
+        ],
+    }

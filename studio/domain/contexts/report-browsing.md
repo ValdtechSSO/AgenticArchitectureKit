@@ -19,6 +19,9 @@ a person find and inspect its findings. It never decides whether a rule passes.
   they were taken from.
 - **Unattributed dependency**: an observed dependency that the engine could not
   attribute to a single declared module or host.
+- **Task timeline**: the checkpoints of one long-running task, as
+  `aak checkpoint history` prints them, with the task's verification against
+  the original plan its chain records.
 
 ## Invariants
 
@@ -57,3 +60,10 @@ A finding is linked to a dependency only when its report has the snapshot's
 policy and observation digests and its own evidence names that dependency. A
 report from other inputs, or a snapshot older than the repository, links
 nothing until the view is refreshed.
+
+### Task evidence is shown as recorded
+
+A task timeline shows only recorded checkpoint evidence. A missing or changed
+plan, changes without a resume, tests that did not pass, invariants not known to
+hold and open risks are always shown. Reading a task never writes a resume
+receipt, and nothing claims that an agent is working now.

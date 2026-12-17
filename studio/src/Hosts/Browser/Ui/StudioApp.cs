@@ -35,6 +35,7 @@ internal sealed class StudioApp : Component
                 new("report", labels.T("Informe", "Report")),
                 new("compare", labels.T("Comparar", "Compare")),
                 new("architecture", labels.T("Arquitectura", "Architecture")),
+                new("tasks", labels.T("Tareas", "Tasks")),
             }),
             Attributes = [Id("studio-views")],
         };
@@ -54,6 +55,7 @@ internal sealed class StudioApp : Component
             Section(Id("view-report"), Attr("hidden", () => view.Value == "report" ? null : ""), new ReportView().Render()),
             Section(Id("view-compare"), Attr("hidden", () => view.Value == "compare" ? null : ""), new CompareView().Render()),
             Section(Id("view-architecture"), Attr("hidden", () => view.Value == "architecture" ? null : ""), new ArchitectureView().Render()),
+            Section(Id("view-tasks"), Attr("hidden", () => view.Value == "tasks" ? null : ""), new TasksView().Render()),
             new DnetOverlay { BaseZindex = 1100 });
     }
 }

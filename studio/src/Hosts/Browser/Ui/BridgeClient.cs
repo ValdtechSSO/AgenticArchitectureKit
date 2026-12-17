@@ -45,6 +45,10 @@ internal static class BridgeClient
 
     public static void CancelValidation(string id, Action<BridgeAnswer> done) => Call("DELETE", "/validations/" + Uri.EscapeDataString(id), "", done);
 
+    public static void GetTasks(Action<BridgeAnswer> done) => Call("GET", "/tasks", "", done);
+
+    public static void GetTask(string id, Action<BridgeAnswer> done) => Call("GET", "/tasks/" + Uri.EscapeDataString(id), "", done);
+
     public static void GetArchitecture(Action<BridgeAnswer> done) => Call("GET", "/architecture", "", done);
 
     public static void GetImpact(string path, Action<BridgeAnswer> done)

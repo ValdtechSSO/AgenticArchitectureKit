@@ -38,6 +38,7 @@ RETAINED_RUNS = 2
 _BASE_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@{}^~-]{0,199}$")
 _RUN_ID = re.compile(r"^run-[0-9a-f]{16}$")
 _RULE_ID = re.compile(r"^[A-Z]{3}[0-9]{3}$")
+_TASK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -140,6 +141,7 @@ class StudioSession:
         self._active: ValidationRun | None = None
         self._rule_ids = frozenset(item["id"] for item in read_bundled_json("data/rules.json")["rules"])
         self._view_paths: frozenset[str] = frozenset()
+        self._tasks: dict[str, str] = {}
 
     # ------------------------------------------------------------------ session
 
@@ -176,7 +178,7 @@ class StudioSession:
             "kitVersion": __version__,
             "operations": [
                 "GET /session", "POST /validations", "GET /validations/{id}", "DELETE /validations/{id}", "GET /rules/{rule}",
-                "GET /architecture", "POST /impact",
+                "GET /architecture", "POST /impact", "GET /tasks", "GET /tasks/{id}",
             ],
             "observation": observation,
             "activeValidation": active,
@@ -324,7 +326,48 @@ class StudioSession:
             raise StudioError(HTTPStatus.BAD_REQUEST, "path-not-in-view", "Ask for the impact of a path shown in the current architecture view.")
         return self._run_cli(["context", "--root", str(self.root), "impact", "--", path], "impact")
 
-    def _run_cli(self, arguments: list[str], what: str) -> Any:
+    def tasks(self) -> Any:
+        listing = self._run_cli(["checkpoint", "list", "--root", str(self.root)], "task list")
+        known: dict[str, str] = {}
+        for item in listing.get("tasks", []) if isinstance(listing, dict) else []:
+            if isinstance(item, dict) and isinstance(item.get("taskId"), str):
+                plan = item.get("plan") or {}
+                known[item["taskId"]] = plan.get("path", "") if isinstance(plan, dict) else ""
+        with self._lock:
+            self._tasks = known
+        return listing
+
+    def task(self, task_id: str) -> Any:
+        """History, verification and status of a listed task. Reading never runs `resume`, so no receipt is written."""
+        with self._lock:
+            known = dict(self._tasks)
+        if task_id not in known:
+            known = self._known_tasks()
+        if task_id not in known:
+            raise StudioError(HTTPStatus.NOT_FOUND, "unknown-task", "No task with this id has checkpoints in this repository.")
+        history = self._run_cli(["checkpoint", "history", "--root", str(self.root), "--task-id", task_id], "task history")
+        plan = history.get("plan") if isinstance(history, dict) else None
+        plan_path = plan.get("path") if isinstance(plan, dict) else None
+        verification = None
+        plan_error = None
+        if isinstance(plan_path, str) and plan_path:
+            try:
+                verification = self._run_cli(
+                    ["checkpoint", "verify", "--root", str(self.root), "--task-id", task_id, "--plan", plan_path, "--format", "json"],
+                    "task verification", accept=(0, 1),
+                )
+            except StudioError as error:
+                if error.code != "configuration-error":
+                    raise
+                plan_error = error.message
+        return {"taskId": task_id, "history": history, "verification": verification, "planError": plan_error}
+
+    def _known_tasks(self) -> dict[str, str]:
+        self.tasks()
+        with self._lock:
+            return dict(self._tasks)
+
+    def _run_cli(self, arguments: list[str], what: str, accept: tuple[int, ...] = (0,)) -> Any:
         try:
             completed = subprocess.run(
                 [sys.executable, "-m", "agentic_architecture_kit.cli", *arguments],
@@ -335,7 +378,7 @@ class StudioSession:
             raise StudioError(HTTPStatus.GATEWAY_TIMEOUT, "timeout", f"The {what} did not finish in time.") from None
         if completed.returncode == 2:
             raise StudioError(HTTPStatus.UNPROCESSABLE_ENTITY, "configuration-error", _bounded_text(completed.stderr) or "The repository configuration is invalid.")
-        if completed.returncode != 0:
+        if completed.returncode not in accept:
             raise StudioError(HTTPStatus.BAD_GATEWAY, "cli-failed", f"The {what} failed: " + _bounded_text(completed.stderr))
         if len(completed.stdout) > MAX_OUTPUT_BYTES:
             raise StudioError(HTTPStatus.BAD_GATEWAY, "output-too-large", f"The {what} exceeds the bridge's output limit.")
@@ -460,6 +503,12 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._data(HTTPStatus.OK, session.cancel(parts[1]).describe())
         elif len(parts) == 2 and parts[0] == "rules" and method == "GET":
             self._data(HTTPStatus.OK, session.explain(parts[1]))
+        elif parts == ["tasks"] and method == "GET":
+            self._data(HTTPStatus.OK, session.tasks())
+        elif len(parts) == 2 and parts[0] == "tasks" and method == "GET":
+            if not _TASK_ID.fullmatch(parts[1]):
+                raise StudioError(HTTPStatus.NOT_FOUND, "unknown-task", "No task with this id has checkpoints in this repository.")
+            self._data(HTTPStatus.OK, session.task(parts[1]))
         elif parts == ["architecture"] and method == "GET":
             self._data(HTTPStatus.OK, session.architecture())
         elif parts == ["impact"] and method == "POST":
