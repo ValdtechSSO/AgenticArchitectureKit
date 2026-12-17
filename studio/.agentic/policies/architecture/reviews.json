@@ -7,21 +7,42 @@
       "rule": "FEAT001",
       "ruleDigest": "sha256:42975e7c9dea2d5f0758f37a76cc7439dfcffc9b2593e4f849448c15687834c0",
       "scope": "src/Modules/Reports/Features",
-      "subjectFingerprint": "3f6d1cad1439a7857ba6775409387c1579c5e1f6888784e97e0a7ec1b92e4ce1",
-      "decision": "ArchitectureMap, ReportBrowsing, ReportComparison and TaskEvidence (showing recorded checkpoint evidence as recorded) are cohesive feature areas of the reports module.",
+      "subjectFingerprint": "5fefd45a7bdeb4aa1c0c0f936faf9ad769bbf584b2966ba9f87309c90126b28e",
+      "decision": "ArchitectureMap, GovernanceRecords (showing how the engine applies review and waiver records without approving them), ReportBrowsing, ReportComparison and TaskEvidence are cohesive feature areas of the reports module.",
       "authorityId": "kit-maintainers",
       "reviewedBy": [
         "@valdtechsecurity"
       ],
-      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/16#issuecomment-7791223306",
+      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/18#issuecomment-7792294822",
       "authorizedBy": [
         "architecture/decisions/ADR-001-studio-boundary.md"
       ],
-      "reviewedAtRevision": "b4b874eb20f544239f2af1ad8590f41a1b822867",
+      "reviewedAtRevision": "3f88341389263cfd42f79c23e16fa872ba7cfcda",
       "reviewWhen": [
         "The subject fingerprint changes",
         "A feature area is added to or removed from the reports module",
         "Report behavior starts depending on the browser or a network service"
+      ]
+    },
+    {
+      "id": "STUDIO-CHG001-REPORTS-GOVERNANCE-RECORDS",
+      "rule": "CHG001",
+      "ruleDigest": "sha256:c4daa8abb019bc2366db3d22b50be18a75144f7f32a985d4c0c7d2713b3d9084",
+      "scope": "src/Modules/Reports",
+      "subjectFingerprint": "78eec630501bd7125347dcae06c3a3779ab3799147a567a75d8c15c77e086c2f",
+      "decision": "The reports module gains the GovernanceRecords feature area relative to P6 (3671c47), under the existing studio boundary decision.",
+      "authorityId": "kit-maintainers",
+      "reviewedBy": [
+        "@valdtechsecurity"
+      ],
+      "approvalEvidence": "github-maintainer-attestation:https://github.com/ValdtechSSO/AgenticArchitectureKit/pull/18#issuecomment-7792294822",
+      "authorizedBy": [
+        "architecture/decisions/ADR-001-studio-boundary.md"
+      ],
+      "reviewedAtRevision": "3f88341389263cfd42f79c23e16fa872ba7cfcda",
+      "reviewWhen": [
+        "The comparison base is no longer P6 (3671c47)",
+        "The reports module policy changes again"
       ]
     }
   ]
