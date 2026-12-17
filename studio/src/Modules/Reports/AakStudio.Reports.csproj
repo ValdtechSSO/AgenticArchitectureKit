@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Report reading and browsing behavior. A plain net10.0 library: the browser host consumes it, and its tests run on
+       desktop .NET without the WebAssembly toolchain (ADR-001 in this scope). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AakStudio.Reports</RootNamespace>
+    <AssemblyName>AakStudio.Reports</AssemblyName>
+  </PropertyGroup>
+</Project>

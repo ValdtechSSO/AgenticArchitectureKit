@@ -1833,6 +1833,7 @@ class ExampleRepositoryTests(unittest.TestCase):
             REPOSITORY_ROOT / ".agentic/toolchain.json",
             REPOSITORY_ROOT / "examples/dotnet-valid/.agentic/toolchain.json",
             REPOSITORY_ROOT / "examples/dotnet-invalid/.agentic/toolchain.json",
+            REPOSITORY_ROOT / "studio/.agentic/toolchain.json",
             REPOSITORY_ROOT / "src/agentic_architecture_kit/data/templates/project/toolchain.json",
         ]
         for path in toolchains:
@@ -1840,9 +1841,10 @@ class ExampleRepositoryTests(unittest.TestCase):
         release_schema_prefix = (
             f"https://raw.githubusercontent.com/ValdtechSSO/AgenticArchitectureKit/v{__version__}/"
         )
-        for path in (
-            REPOSITORY_ROOT / ".agentic/policies/architecture"
-        ).glob("*.json"):
+        for path in [
+            *(REPOSITORY_ROOT / ".agentic/policies/architecture").glob("*.json"),
+            *(REPOSITORY_ROOT / "studio/.agentic/policies/architecture").glob("*.json"),
+        ]:
             document = json.loads(path.read_text(encoding="utf-8"))
             if "$schema" in document:
                 self.assertTrue(document["$schema"].startswith(release_schema_prefix), str(path))

@@ -1,0 +1,79 @@
+/* AAK Studio's own layout. Colours, type and shape come from the modern theme's --dnet-sys-* tokens. */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--dnet-sys-surface-variant);
+  color: var(--dnet-sys-on-surface);
+  font-family: var(--dnet-sys-font-family, system-ui, sans-serif);
+}
+
+.studio { max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
+.studio-header h1 { margin: 0 0 4px; color: var(--dnet-sys-on-surface-emphasis); font-size: 1.5rem; }
+.studio-lede { margin: 0 0 12px; color: var(--dnet-sys-on-surface-muted); }
+.studio-file { display: inline-flex; gap: 12px; align-items: center; font-weight: 600; }
+
+.studio-error {
+  padding: 12px 16px;
+  border-radius: var(--dnet-sys-radius-md, 8px);
+  background: var(--dnet-sys-error-container, #fdecea);
+  color: var(--dnet-sys-on-error-container, #7f1d1d);
+}
+
+.studio-main { display: grid; gap: 16px; }
+.studio-file-name { margin: 0; color: var(--dnet-sys-on-surface-muted); }
+
+.studio-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--dnet-sys-radius-md, 8px);
+  background: var(--dnet-sys-surface);
+}
+.studio-meta dt, .studio-detail dt { font-size: 0.75rem; color: var(--dnet-sys-on-surface-muted); }
+.studio-meta dd, .studio-detail dd { margin: 0; color: var(--dnet-sys-on-surface-emphasis); overflow-wrap: anywhere; }
+
+.studio-counts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.studio-count {
+  display: grid;
+  min-width: 112px;
+  padding: 8px 12px;
+  border: 1px solid var(--dnet-sys-outline, #d4d4d8);
+  border-radius: var(--dnet-sys-radius-md, 8px);
+  background: var(--dnet-sys-surface);
+  color: var(--dnet-sys-on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.studio-count[aria-pressed="true"] { border-color: var(--dnet-sys-primary); box-shadow: inset 0 0 0 1px var(--dnet-sys-primary); }
+.studio-count:focus-visible, .studio-search input:focus-visible, .studio-file input:focus-visible {
+  outline: 2px solid var(--dnet-sys-primary);
+  outline-offset: 2px;
+}
+.studio-count-value { font-size: 1.25rem; font-weight: 700; color: var(--dnet-sys-on-surface-emphasis); }
+.studio-count-label { font-size: 0.75rem; }
+
+.studio-search { display: inline-flex; gap: 8px; align-items: center; }
+.studio-search input {
+  min-width: 320px;
+  padding: 8px 10px;
+  border: 1px solid var(--dnet-sys-outline, #d4d4d8);
+  border-radius: var(--dnet-sys-radius-sm, 6px);
+  background: var(--dnet-sys-surface);
+  color: var(--dnet-sys-on-surface-emphasis);
+  font: inherit;
+}
+
+.studio-grid { height: 620px; }
+.studio-evidence {
+  max-height: 280px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: var(--dnet-sys-radius-sm, 6px);
+  background: var(--dnet-sys-surface-variant);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

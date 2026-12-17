@@ -1,0 +1,27 @@
+<Project Sdk="NetWasm.Sdk">
+  <!-- AAK Studio's browser host: composes the application and adapts the reports module to the page. The SDK version comes
+       from studio/global.json. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-netwasm</TargetFramework>
+    <OutputType>JsModule</OutputType>
+    <NetWasmJavaScriptHosts>page</NetWasmJavaScriptHosts>
+    <NetWasmGarbageCollector>NetWasm</NetWasmGarbageCollector>
+    <NetWasmTypeNames>false</NetWasmTypeNames>
+    <RootNamespace>AakStudio.Browser</RootNamespace>
+    <AssemblyName>AakStudio.Browser</AssemblyName>
+    <!-- index.html links the Dnet bundle, then only the modern theme, then the app's own sheet. -->
+    <NetWasmUIInjectAssets>false</NetWasmUIInjectAssets>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NwUi.Browser" />
+    <PackageReference Include="Dnet.NetWasm" />
+    <PackageReference Include="Dnet.NetWasm.Themes" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/Reports/AakStudio.Reports.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <NetWasmJavaScriptModule Include="studio.mjs" Module="studio.browser" />
+    <Content Include="wwwroot\**" CopyToPublishDirectory="PreserveNewest" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
